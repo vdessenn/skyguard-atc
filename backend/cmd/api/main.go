@@ -229,6 +229,8 @@ func main() {
 	}
 
 	log.Printf("Serveur démarreur sur le port %s...", port)
+	// TODO(v2): http.Server avec Read/WriteTimeout, arrêt gracieux (signal.NotifyContext + sim.Stop()),
+	// CORS restreint, et enregistrer le front via mux.Handle("/") au lieu de la liste de préfixes ci-dessus. (ROADMAP P0/P1)
 	if err := http.ListenAndServe(":"+port, corsHandler); err != nil {
 		log.Fatal(err)
 	}

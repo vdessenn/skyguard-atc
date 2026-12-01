@@ -59,10 +59,11 @@ func (a *Aircraft) Percept(ctx context.Context) error {
 
 // Decide met a jour l'etat interne selon la derniere perception.
 func (a *Aircraft) Decide(ctx context.Context) error {
+	// Toujours vider la boîte aux lettres (directives tour + ADS-B voisins), sinon
+	// la régulation de vitesse ne voit jamais de voisins et les directives sont ignorées.
+	a.handleMessages(ctx)
 	if a.SpeedRegEnabled {
 		a.regulateSpeed()
-	} else {
-		a.handleMessages(ctx)
 	}
 	return nil
 }
@@ -173,6 +174,8 @@ func (a *Aircraft) regulateSpeed() error {
 }
 
 // Act applique les decisions aux actionneurs de l'aeronef (bouchon pour l'instant).
+// FIXME: lit/écrit FlightPlan, Position, Speed sans a.Mu. (ROADMAP P0)
+// TODO(v2): virage réaliste via TurnRadius ; seuil d'arrivée 0.02° euclidien (pas de cos(lat)). (ROADMAP P2)
 func (a *Aircraft) Act(ctx context.Context) error {
 	if len(a.FlightPlan) == 0 {
 		return nil

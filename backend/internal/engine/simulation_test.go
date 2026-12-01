@@ -38,10 +38,10 @@ func TestConflictTriggersDirectiveAndAltitudeChange(t *testing.T) {
 	sim.registerAircraftAgent(p1)
 	sim.registerAircraftAgent(p2)
 
-	// Run one simulation step to detect conflicts and emit directives.
-	sim.step()
-
-	ok := waitFor(t, 500*time.Millisecond, func() bool {
+	// Le flux est asynchrone (alerte -> tour -> directive -> avion -> commande),
+	// donc on avance la simulation pas à pas jusqu'à convergence.
+	ok := waitFor(t, 2*time.Second, func() bool {
+		sim.step()
 		// tower picks the first controlled aircraft (p1) and orders +1000 ft
 		return p1.GetPosition().Altitude == 31000
 	})

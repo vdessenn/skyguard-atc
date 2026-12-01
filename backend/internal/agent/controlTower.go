@@ -83,6 +83,8 @@ func (t *TowerControl) handleMessage(ctx context.Context, msg Message, mailbox M
 	}
 }
 
+// TODO(v2): ne cible que le premier avion contrôlé trouvé, toujours +1000 ft sans vérifier un nouveau conflit,
+// et la directive est toujours acceptée (le README promet un rejet possible). (ROADMAP P2)
 func (t *TowerControl) handleConflictAlert(ctx context.Context, msg Message, mailbox Mailbox) {
 	if msg.Conflict == nil {
 		return

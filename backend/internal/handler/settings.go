@@ -37,6 +37,8 @@ func (h *SettingsHandler) SetSpeedFactor(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	// FIXME: aucune validation (NaN, <=0, énorme), écriture sans verrou (course avec step()), toute méthode HTTP acceptée. (ROADMAP P0)
+	// TODO(v2): http.MaxBytesReader, POST uniquement, CORS/auth si exposé hors localhost.
 	h.sim.SpeedFactor = value
 	log.Printf("Changement de vitesse d'exécution : %s", body)
 

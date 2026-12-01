@@ -303,11 +303,9 @@ func (s *Simulation) registerAircraftAgent(aircraft *agent.Aircraft) {
 		Outbox: s.messageBus,
 	}
 
-	s.wg.Add(1)
-	go func() {
-		defer s.wg.Done()
-		aircraft.Start(mailbox, s.commandQueue)
-	}()
+	// Synchrone : Start() ne fait qu'affecter mailbox/commandSink ; en goroutine il
+	// courait avec step() qui lit ces champs (data race).
+	aircraft.Start(mailbox, s.commandQueue)
 
 	s.commMu.RLock()
 	if tower, ok := s.towers[defaultTowerCallsign]; ok {

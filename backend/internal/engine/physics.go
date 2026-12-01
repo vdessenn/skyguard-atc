@@ -8,6 +8,8 @@ import (
 )
 
 func (s *Simulation) updateAircraftPhysics() {
+	// FIXME: Position/Heading/Speed lus et écrits sans plane.Mu (course avec GetPosition() du router). (ROADMAP P0)
+	// TODO(v2): déplacement par tick sans dt réel ni correction cos(lat) en longitude ; le facteur 1e-6 est arbitraire. (ROADMAP P2)
 	for _, plane := range s.Aircrafts {
 		speed := 0.000001 * s.SpeedFactor * plane.Speed
 		rad := float64(plane.Heading) * math.Pi / 180.0

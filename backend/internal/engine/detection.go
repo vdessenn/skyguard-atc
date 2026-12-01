@@ -13,6 +13,8 @@ const (
 	CriticalMinDist   = 1.0 // 1 NM (Danger)
 )
 
+// ponytail: O(n²) paires, GetPosition() verrouille dans la boucle interne ; grille spatiale si > ~500 avions. (ROADMAP P3)
+// TODO(v2): l'ID "id1-id2" dépend de l'ordre d'itération de la map -> trier les callsigns pour un ID canonique. (ROADMAP P0)
 func DetectConflicts(aircrafts map[string]*agent.Aircraft) []model.CollisionRisk {
 	var risks []model.CollisionRisk
 	checked := make(map[string]bool)

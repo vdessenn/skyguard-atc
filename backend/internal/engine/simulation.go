@@ -108,6 +108,8 @@ func (s *Simulation) Stop() {
 	}
 }
 
+// TODO(v2): step() garde s.mu pendant tout Percept/Decide/Act ; SpeedFactor lu sans verrou ;
+// cleanupAircraft repose sur time.Sleep pour fermer l'inbox. (ROADMAP P0/P3)
 func (s *Simulation) step() {
 	var alerts []agent.Message
 	var arrivedAircraftToCleanup []*agent.Aircraft

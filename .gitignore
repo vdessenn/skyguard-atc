@@ -47,3 +47,6 @@ db/routes/
 # Third-party research papers, not ours to redistribute
 doc/pdfs/
 doc/graph/
+
+# Roadmap / known issues locaux (non versionnés)
+doc/ROADMAP.md
