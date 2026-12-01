@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/service"
+	"github.com/vdessenn/skyguard-atc/backend/internal/service"
 )
 
 func main() {

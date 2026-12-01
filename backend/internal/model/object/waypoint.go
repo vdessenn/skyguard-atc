@@ -1,6 +1,6 @@
 package object
 
-import "github.com/vdessenn/air-traffic-simulator/backend/internal/model"
+import "github.com/vdessenn/skyguard-atc/backend/internal/model"
 
 type Waypoint struct {
 	ID          string           `json:"id"`

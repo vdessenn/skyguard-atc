@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/infrastructure/persistence/aixm"
+	"github.com/vdessenn/skyguard-atc/backend/internal/infrastructure/persistence/aixm"
 )
 
 // AIXMToJSON convertit les données AIXM en JSON et les enregistre dans des fichiers séparés

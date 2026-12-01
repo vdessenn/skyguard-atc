@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/agent"
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/model"
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/model/object"
+	"github.com/vdessenn/skyguard-atc/backend/internal/agent"
+	"github.com/vdessenn/skyguard-atc/backend/internal/model"
+	"github.com/vdessenn/skyguard-atc/backend/internal/model/object"
 )
 
 const defaultTowerCallsign = "GLOBAL_TWR"

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/service"
+	"github.com/vdessenn/skyguard-atc/backend/internal/service"
 )
 
 // CLI utilitaire pour récupérer les avions depuis une API externe et stocker un snapshot JSON.

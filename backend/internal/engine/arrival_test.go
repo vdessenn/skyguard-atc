@@ -3,7 +3,7 @@ package engine
 import (
 	"testing"
 
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/agent"
+	"github.com/vdessenn/skyguard-atc/backend/internal/agent"
 )
 
 func TestDetectArrivals(t *testing.T) {

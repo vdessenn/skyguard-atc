@@ -1,4 +1,4 @@
-# Air Traffic Simulator
+# SkyGuard ATC
 
 A multi-agent simulation of civil air traffic over **real French airspace**, populated with
 **live aircraft**. Sector geometry, airways, waypoints and runways are loaded from the French

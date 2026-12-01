@@ -2,7 +2,7 @@ package handler
 
 import (
 	"encoding/json"
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/engine"
+	"github.com/vdessenn/skyguard-atc/backend/internal/engine"
 	"io"
 	"log"
 	"net/http"

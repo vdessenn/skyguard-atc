@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/agent"
+	"github.com/vdessenn/skyguard-atc/backend/internal/agent"
 )
 
 // waitFor condition helper with timeout.

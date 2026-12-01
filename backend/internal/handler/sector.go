@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/engine"
+	"github.com/vdessenn/skyguard-atc/backend/internal/engine"
 )
 
 type SectorHandler struct {

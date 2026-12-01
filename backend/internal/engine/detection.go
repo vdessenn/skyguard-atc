@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/agent"
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/model"
+	"github.com/vdessenn/skyguard-atc/backend/internal/agent"
+	"github.com/vdessenn/skyguard-atc/backend/internal/model"
 )
 
 const (

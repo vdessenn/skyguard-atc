@@ -7,7 +7,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/infrastructure/persistence/aixm"
+	"github.com/vdessenn/skyguard-atc/backend/internal/infrastructure/persistence/aixm"
 )
 
 // DataLoader gère le chargement séquentiel des données XML

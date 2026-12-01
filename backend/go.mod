@@ -1,4 +1,4 @@
-module github.com/vdessenn/air-traffic-simulator/backend
+module github.com/vdessenn/skyguard-atc/backend
 
 go 1.24.0
 

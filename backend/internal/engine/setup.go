@@ -10,11 +10,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/agent"
-	modelJson "github.com/vdessenn/air-traffic-simulator/backend/internal/infrastructure/persistence/json"
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/model"
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/model/object"
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/service"
+	"github.com/vdessenn/skyguard-atc/backend/internal/agent"
+	modelJson "github.com/vdessenn/skyguard-atc/backend/internal/infrastructure/persistence/json"
+	"github.com/vdessenn/skyguard-atc/backend/internal/model"
+	"github.com/vdessenn/skyguard-atc/backend/internal/model/object"
+	"github.com/vdessenn/skyguard-atc/backend/internal/service"
 )
 
 func (s *Simulation) InitEnvironment(loader *service.DataLoader) {

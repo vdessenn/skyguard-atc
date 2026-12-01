@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/engine"
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/handler"
-	"github.com/vdessenn/air-traffic-simulator/backend/internal/service"
+	"github.com/vdessenn/skyguard-atc/backend/internal/engine"
+	"github.com/vdessenn/skyguard-atc/backend/internal/handler"
+	"github.com/vdessenn/skyguard-atc/backend/internal/service"
 )
 
 func corsMiddleware(next http.Handler) http.Handler {

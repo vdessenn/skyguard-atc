@@ -23,7 +23,7 @@ NC := \033[0m # No Color
 # Project paths
 FRONTEND_DIR := frontend/simulation-front-end
 BACKEND_DIR := backend/
-BINARY_NAME := air-traffic-simulator
+BINARY_NAME := skyguard-atc
 DATABASE_DIR := db
 BINARY_DIR := bin
 
