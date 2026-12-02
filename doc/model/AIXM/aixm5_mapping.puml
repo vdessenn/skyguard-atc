@@ -1,9 +1,18 @@
 @startuml aixm5_mapping
 title Mapping AIXM 5.1.1 → modèle de simulation (cible)
-' Côté gauche : classes AIXM 5.1.1 (noms et attributs repris des vues aixm5_*.puml).
-' Côté droit : types de domaine de doc/model/Architecture (modelisation_Base / _Infrastructure).
+' Gauche : classes AIXM 5.1.1 (noms et attributs repris des vues aixm5_*.puml), groupées par type cible.
+' Droite : types de domaine de doc/model/Architecture (modelisation_Base / _Infrastructure).
 ' Statut : cible. Le code lit aujourd'hui l'équivalent 4.5 (Ahp, Vor, Dpn, Abd+Avx)
 ' et ne produit que des Waypoint et des Sector 2D.
+
+left to right direction
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam nodesep 30
+skinparam ranksep 120
+skinparam linetype ortho
+skinparam ArrowColor #555555
+hide empty members
 
 skinparam class {
     BackgroundColor<<aixm>> #DAE8FC
@@ -14,7 +23,7 @@ skinparam class {
     BorderColor<<planned>> #D6B656
 }
 
-package "AIXM 5.1.1" as aixm51 {
+package "Points" as P_pts {
     class AirportHeliport <<aixm>> {
         designator
         locationIndicatorICAO
@@ -29,6 +38,9 @@ package "AIXM 5.1.1" as aixm51 {
         designator
         location : Point
     }
+}
+
+package "Espace aérien" as P_asp {
     class Airspace <<aixm>> {
         designator
         name
@@ -39,6 +51,9 @@ package "AIXM 5.1.1" as aixm51 {
         lowerLimit / lowerLimitReference
     }
     class AirspaceGeometryComponent <<aixm>>
+}
+
+package "Pistes" as P_rwy {
     class Runway <<aixm>> {
         designator
         nominalLength
@@ -51,19 +66,21 @@ package "AIXM 5.1.1" as aixm51 {
     class RunwayDeclaredDistanceValue <<aixm>> {
         distance
     }
+}
+
+package "Routes" as P_rte {
     class Route <<aixm>>
     class RouteSegment <<aixm>>
+}
+
+package "Communications" as P_com {
     class RadioCommunicationChannel <<aixm>>
 }
 
-package "Domaine simulation" {
+package "Domaine simulation" as P_dom {
     class Waypoint <<domain>> {
         Name
         Position : Coordinate
-    }
-    class AirspaceSector <<domain>> {
-        Boundary : []Coordinate
-        FloorFt / CeilingFt <<planned>>
     }
     class Airfield <<planned>> {
         ICAO
@@ -73,6 +90,10 @@ package "Domaine simulation" {
         Designator
         Length / Heading
     }
+    class AirspaceSector <<domain>> {
+        Boundary : []Coordinate
+        FloorFt / CeilingFt <<planned>>
+    }
     class "RouteSegment" as RouteSegmentDomain <<domain>> {
         From / To : Waypoint
     }
@@ -81,20 +102,24 @@ package "Domaine simulation" {
     }
 }
 
-AirportHeliport ..> Waypoint : ICAO + ARP\n(utilisé aujourd'hui)
-Navaid ..> Waypoint : VOR (utilisé)\nNDB (prévu)
-DesignatedPoint ..> Waypoint : utilisé
-AirportHeliport ..> Airfield : prévu
-Airspace ..> AirspaceSector : nom, type
-AirspaceVolume ..> AirspaceSector : limites verticales\n(prévu : aujourd'hui 2D)
-AirspaceGeometryComponent ..> AirspaceSector : polygone\n(arcs / cercles échantillonnés)
-Runway ..> Runway_
-RunwayDirection ..> Runway_ : cap
-RunwayCentrelinePoint ..> Runway_ : seuil
-RunwayDeclaredDistanceValue ..> Runway_ : TORA / TODA / ASDA / LDA
-Route ..> RouteSegmentDomain
-RouteSegment ..> RouteSegmentDomain : via EnRouteSegmentPoint\n→ SignificantPoint
-RadioCommunicationChannel ..> CommunicationType : prévu
+AirportHeliport --> Waypoint : ICAO + ARP\n(utilisé aujourd'hui)
+Navaid --> Waypoint : VOR utilisé, NDB prévu
+DesignatedPoint --> Waypoint : utilisé
+AirportHeliport --> Airfield : prévu
+
+Airspace --> AirspaceSector : nom, type
+AirspaceVolume --> AirspaceSector : limites verticales\n(prévu : aujourd'hui 2D)
+AirspaceGeometryComponent --> AirspaceSector : polygone (arcs et\ncercles échantillonnés)
+
+Runway --> Runway_
+RunwayDirection --> Runway_ : cap
+RunwayCentrelinePoint --> Runway_ : seuil
+RunwayDeclaredDistanceValue --> Runway_ : TORA / TODA /\nASDA / LDA
+
+Route --> RouteSegmentDomain
+RouteSegment --> RouteSegmentDomain : via EnRouteSegmentPoint\n→ SignificantPoint
+
+RadioCommunicationChannel --> CommunicationType : prévu
 
 Airfield "1" *-- "0..*" Runway_
 RouteSegmentDomain --> "2" Waypoint

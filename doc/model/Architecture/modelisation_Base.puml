@@ -6,6 +6,14 @@
 ' Cible : model.Coordinate / agent.Coordinate et object.Waypoint / agent.Waypoint
 ' doivent converger vers ces deux types.
 
+!pragma layout elk
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam nodesep 45
+skinparam ranksep 70
+skinparam ArrowColor #555555
+hide empty members
+
 class Coordinate {
     Latitude : float64 <<degrés>>
     Longitude : float64 <<degrés>>

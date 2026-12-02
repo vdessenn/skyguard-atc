@@ -31,21 +31,25 @@ class Timesheet <<planned>> {
     excluded : CodeYesNoType
 }
 
-class SpecialDate <<out>> {
+class SpecialDate <<out>> << (F,#B3D9FF) >> {
     type : CodeSpecialDateType
     dateDay : DateMonthDayType
     dateYear : DateYearType
     name : TextNameType
 }
 
-class OrganisationAuthority <<out>>
-note right of OrganisationAuthority : voir aixm5_organisation.puml
-class AirspaceActivation <<out>>
-note right of AirspaceActivation : voir aixm5_airspace.puml\n(sous-classe de PropertiesWithSchedule)
-class VerticalStructurePart <<out>>
-note right of VerticalStructurePart : voir aixm5_obstacle.puml\n(sous-classe de PropertiesWithSchedule)
+class OrganisationAuthority <<out>> {
+    voir aixm5_organisation.puml
+}
+class AirspaceActivation <<out>> {
+    voir aixm5_airspace.puml
+    (sous-classe de PropertiesWithSchedule)
+}
+class VerticalStructurePart <<out>> {
+    voir aixm5_obstacle.puml
+    (sous-classe de PropertiesWithSchedule)
+}
 
-AIXMFeature <|-- SpecialDate
 PropertiesWithSchedule <|-- AirspaceActivation
 PropertiesWithSchedule <|-- VerticalStructurePart
 

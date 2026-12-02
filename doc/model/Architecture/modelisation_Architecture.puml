@@ -1,6 +1,13 @@
 @startuml modelisation_Architecture
 title Vue Architecture Globale - packages et flux de données (modèle cible)
 
+!pragma layout elk
+left to right direction
+skinparam shadowing false
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam ArrowColor #555555
+
 skinparam package {
     BackgroundColor<<planned>> #FFF2CC
     BorderColor<<planned>> #D6B656
@@ -15,9 +22,13 @@ rectangle "Sources externes" {
 package "Backend (Go)" {
   package "cmd" {
     package "api" as cmdapi
-    package "download-routes" as cmdroutes
-    package "get-airplanes-data" as cmdplanes
-    package "xml2json" as cmdxml
+    package "outils" as cmdtools {
+      note as NT
+        download-routes,
+        get-airplanes-data,
+        xml2json
+      end note
+    }
   }
 
   package "internal" {
@@ -76,9 +87,7 @@ package "Frontend (React)" {
 cmdapi ..> handler
 cmdapi ..> engine
 cmdapi ..> service
-cmdroutes ..> service
-cmdplanes ..> service
-cmdxml ..> service
+cmdtools ..> service
 
 handler ..> engine
 engine ..> agent

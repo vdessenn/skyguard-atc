@@ -10,7 +10,7 @@
 title Vue Routes - AIXM 5.1.1
 !include aixm5_common.puml
 
-class DesignatedPoint <<used>> {
+class DesignatedPoint <<used>> << (F,#B3D9FF) >> {
     designator : CodeDesignatedPointDesignatorType
     type : CodeDesignatedPointType
     name : TextNameType
@@ -22,8 +22,9 @@ class SignificantPoint <<used>> <<choice>> {
     ' autres choix omis : airportReferencePoint, aimingPoint, runwayPoint
 }
 
-class Navaid <<used>>
-note right of Navaid : voir aixm5_navaids.puml
+class Navaid <<used>> << (F,#B3D9FF) >> {
+    voir aixm5_navaids.puml
+}
 
 abstract class SegmentPoint <<planned>> {
     reportingATC : CodeATCReportingType
@@ -45,7 +46,7 @@ class PointReference <<out>> {
     postFixTolerance : ValDistanceSignedType
 }
 
-class Route <<planned>> {
+class Route <<planned>> << (F,#B3D9FF) >> {
     designatorPrefix : CodeRouteDesignatorPrefixType
     designatorSecondLetter : CodeRouteDesignatorLetterType
     designatorNumber : NoNumberType
@@ -59,7 +60,7 @@ class Route <<planned>> {
     militaryTrainingType : CodeMilitaryTrainingType
 }
 
-class RouteSegment <<planned>> {
+class RouteSegment <<planned>> << (F,#B3D9FF) >> {
     level : CodeLevelType
     upperLimit : ValDistanceVerticalType
     upperLimitReference : CodeVerticalReferenceType
@@ -94,11 +95,6 @@ class RouteAvailability <<out>> {
     cardinalDirection : CodeCardinalDirectionType
     status : CodeRouteAvailabilityType
 }
-
-AIXMFeature <|-- DesignatedPoint
-AIXMFeature <|-- Navaid
-AIXMFeature <|-- Route
-AIXMFeature <|-- RouteSegment
 
 SegmentPoint <|-- EnRouteSegmentPoint
 

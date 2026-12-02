@@ -14,14 +14,14 @@ title Vue Organisation, Services et Communications - AIXM 5.1.1
 
 !include aixm5_common.puml
 
-class OrganisationAuthority <<out>> {
+class OrganisationAuthority <<out>> << (F,#B3D9FF) >> {
     name : TextNameType
     designator : CodeOrganisationDesignatorType
     type : CodeOrganisationType
     military : CodeMilitaryOperationsType
 }
 
-class Unit <<planned>> {
+class Unit <<planned>> << (F,#B3D9FF) >> {
     name : TextNameType
     type : CodeUnitType
     compliantICAO : CodeYesNoType
@@ -29,7 +29,7 @@ class Unit <<planned>> {
     military : CodeMilitaryOperationsType
 }
 
-class Service <<out>> {
+class Service <<out>> << (F,#B3D9FF) >> {
     flightOperations : CodeFlightDestinationType
     rank : CodeFacilityRankingType
     compliantICAO : CodeYesNoType
@@ -53,7 +53,7 @@ class InformationService <<out>> {
     recorded : CodeYesNoType
 }
 
-class RadioCommunicationChannel <<planned>> {
+class RadioCommunicationChannel <<planned>> << (F,#B3D9FF) >> {
     mode : CodeCommunicationModeType
     rank : CodeFacilityRankingType
     frequencyTransmission : ValFrequencyType
@@ -72,17 +72,17 @@ class CallsignDetail <<planned>> {
 }
 note bottom of CallsignDetail : <<object>> (pas une feature) :\nporte l'indicatif radio du service
 
-class AirportHeliport <<out>>
-note right of AirportHeliport : voir aixm5_aerodrome.puml
-class Airspace <<out>>
-note right of Airspace : voir aixm5_airspace.puml
-class ElevatedPoint <<out>>
-note right of ElevatedPoint : voir aixm5_obstacle.puml\n(geometrie)
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+}
+class Airspace <<out>> {
+    voir aixm5_airspace.puml
+}
+class ElevatedPoint <<out>> {
+    voir aixm5_obstacle.puml
+    (geometrie)
+}
 
-AIXMFeature <|-- OrganisationAuthority
-AIXMFeature <|-- Unit
-AIXMFeature <|-- Service
-AIXMFeature <|-- RadioCommunicationChannel
 Service <|-- TrafficSeparationService
 Service <|-- InformationService
 TrafficSeparationService <|-- AirTrafficControlService

@@ -1,7 +1,24 @@
 @startuml aixm5_common
-' Socle commun AIXM 5.1.1. Inclus par les vues aixm5_*.puml.
+' Socle commun AIXM 5.1.1 : style et conventions. Inclus par les vues aixm5_*.puml.
 ' Source : https://aixm.aero/sites/default/files/imce/AIXM511HTML/index.html
 ' Pas de title : il écraserait celui de la vue qui inclut ce fichier.
+'
+' Conventions de lecture
+'  - Pastille bleue « F » : feature AIXM (hérite de AIXMFeature : gml:identifier + 1..* TimeSlice,
+'    voir aixm5_overview.puml). Sans pastille : objet ou type de donnée, sans identité propre.
+'  - Couleurs d'usage pour la simulation : vert = <<used>>, jaune = <<planned>>, gris = <<out>>.
+'  - Les propriétés listées sont celles du TimeSlice de la feature.
+
+!pragma layout elk
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam classAttributeIconSize 0
+skinparam nodesep 45
+skinparam ranksep 70
+skinparam padding 2
+skinparam ArrowColor #555555
+skinparam NoteBackgroundColor #FFFFF0
+hide empty members
 
 skinparam class {
     BackgroundColor<<used>> #D5E8D4
@@ -12,19 +29,9 @@ skinparam class {
     BorderColor<<out>> #999999
 }
 
-abstract class AIXMFeature {
-    gml:identifier : UUID
-    timeSlice : TimeSlice [1..*]
-}
-
-class TimeSlice {
-    interpretation : BASELINE | TEMPDELTA | PERMDELTA | SNAPSHOT
-    sequenceNumber : int
-    correctionNumber : int
-    validTime : TimePeriod
-    featureLifetime : TimePeriod
-}
-
-AIXMFeature "1" *-- "1..*" TimeSlice
+legend right
+  |<#D5E8D4> utilisé |<#FFF2CC> prévu |<#F2F2F2> hors périmètre |
+  Pastille F = feature AIXM
+endlegend
 
 @enduml

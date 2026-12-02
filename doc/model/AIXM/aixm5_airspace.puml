@@ -16,7 +16,7 @@ title Vue Espace aérien - AIXM 5.1.1
 ' La doc ne donne pas la cardinalité des attributs : omise.
 !include aixm5_common.puml
 
-class Airspace <<used>> {
+class Airspace <<used>> << (F,#B3D9FF) >> {
     type : CodeAirspaceType
     designator : CodeAirspaceDesignatorType
     localType : TextNameType
@@ -77,15 +77,13 @@ class AirspaceActivation <<out>> {
     status : CodeStatusAirspaceType
 }
 
-class AirspaceBorderCrossing <<out>>
+class AirspaceBorderCrossing <<out>> << (F,#B3D9FF) >>
 
-class Timesheet <<out>>
-note right of Timesheet : voir aixm5_time.puml
+class Timesheet <<out>> {
+    voir aixm5_time.puml
+}
 class Service <<out>>
 note right of Service : AirTrafficControlService, InformationService...\nvoir aixm5_organisation.puml
-
-AIXMFeature <|-- Airspace
-AIXMFeature <|-- AirspaceBorderCrossing
 
 Airspace "1" --> "0..*" AirspaceVolume : hasGeometry
 AirspaceVolume "1" --> "0..1" Airspace : dependsOn

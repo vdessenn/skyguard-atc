@@ -14,7 +14,7 @@ title Vue Obstacles (VerticalStructure) - AIXM 5.1.1
 
 !include aixm5_common.puml
 
-class VerticalStructure <<planned>> {
+class VerticalStructure <<planned>> << (F,#B3D9FF) >> {
     name : TextNameType
     type : CodeVerticalStructureType
     lighted : CodeYesNoType
@@ -80,17 +80,21 @@ class LightElement <<out>> {
 class VerticalStructureLightingStatus <<out>> {
     status : CodeStatusOperationsType
 }
-abstract class PropertiesWithSchedule <<out>>
-note right of PropertiesWithSchedule : voir aixm5_time.puml\n(isComposedOf Timesheet 0..*)
+abstract class PropertiesWithSchedule <<out>> {
+    voir aixm5_time.puml
+    (isComposedOf Timesheet 0..*)
+}
 
-class Unit <<out>>
+class Unit <<out>> {
+    voir aixm5_organisation.puml
+}
 class Service <<out>>
 class OrganisationAuthority <<out>>
-note bottom of Unit : voir aixm5_organisation.puml
-class AirportHeliport <<out>>
-note right of AirportHeliport : voir aixm5_aerodrome.puml\n(aucun lien direct avec VerticalStructure)
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+    (aucun lien direct avec VerticalStructure)
+}
 
-AIXMFeature <|-- VerticalStructure
 PropertiesWithSchedule <|-- VerticalStructurePart
 PropertiesWithSchedule <|-- VerticalStructureLightingStatus
 

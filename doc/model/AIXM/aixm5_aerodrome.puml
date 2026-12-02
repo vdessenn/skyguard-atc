@@ -11,7 +11,7 @@ title Vue Aérodrome - AIXM 5.1.1
 ' Les attributs de AirportHeliport sont un extrait (23 dans la spec) ;
 ' les attributs n'ont pas de cardinalité sur les pages de classe AIXM.
 
-class AirportHeliport <<used>> {
+class AirportHeliport <<used>> << (F,#B3D9FF) >> {
     designator : CodeAirportHeliportDesignatorType
     name : TextNameType
     locationIndicatorICAO : CodeICAOType
@@ -28,7 +28,7 @@ class AirportHeliport <<used>> {
     abandoned : CodeYesNoType
 }
 
-class Taxiway <<planned>> {
+class Taxiway <<planned>> << (F,#B3D9FF) >> {
     designator : TextDesignatorType
     type : CodeTaxiwayType
     width : ValDistanceType
@@ -37,19 +37,19 @@ class Taxiway <<planned>> {
     abandoned : CodeYesNoType
 }
 
-class TaxiwayElement <<planned>> {
+class TaxiwayElement <<planned>> << (F,#B3D9FF) >> {
     type : CodeTaxiwayElementType
     length : ValDistanceType
     width : ValDistanceType
     gradeSeparation : CodeGradeSeparationType
 }
 
-class Apron <<planned>> {
+class Apron <<planned>> << (F,#B3D9FF) >> {
     name : TextNameType
     abandoned : CodeYesNoType
 }
 
-class ApronElement <<planned>> {
+class ApronElement <<planned>> << (F,#B3D9FF) >> {
     type : CodeApronElementType
     jetwayAvailability : CodeYesNoType
     towingAvailability : CodeYesNoType
@@ -59,7 +59,7 @@ class ApronElement <<planned>> {
     width : ValDistanceType
 }
 
-class AircraftStand <<planned>> {
+class AircraftStand <<planned>> << (F,#B3D9FF) >> {
     designator : TextDesignatorType
     type : CodeAircraftStandType
     visualDockingSystem : CodeVisualDockingGuidanceType
@@ -80,24 +80,19 @@ class AirportGroundService <<out>> {
 }
 
 ' Stubs : définis dans d'autres vues
-class Runway <<out>>
-class ElevatedPoint <<out>>
-class OrganisationAuthority <<out>>
+class Runway <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml (piste)
+}
+class ElevatedPoint <<out>> {
+    voir aixm5_obstacle.puml (ElevatedPoint)
+}
+class OrganisationAuthority <<out>> {
+    voir aixm5_organisation.puml (organisation)
+}
 class UsageCondition <<out>>
-class Service <<out>>
-note right of Runway : voir aixm5_runway.puml (piste)
-note right of OrganisationAuthority : voir aixm5_organisation.puml (organisation)
-note right of ElevatedPoint : voir aixm5_obstacle.puml (ElevatedPoint)
-note bottom of Service : voir aixm5_organisation.puml (services, conditions d'usage)
-
-AIXMFeature <|-- AirportHeliport
-AIXMFeature <|-- Taxiway
-AIXMFeature <|-- TaxiwayElement
-AIXMFeature <|-- Apron
-AIXMFeature <|-- ApronElement
-AIXMFeature <|-- AircraftStand
-AIXMFeature <|-- Runway
-AIXMFeature <|-- Service
+class Service <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_organisation.puml (services, conditions d'usage)
+}
 
 Service <|-- AirportGroundService
 UsageCondition <|-- AirportHeliportUsage

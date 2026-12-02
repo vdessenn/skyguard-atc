@@ -15,7 +15,7 @@ title Vue Piste - AIXM 5.1.1
 '  - RunwayProtectArea non consultée : omise. Seules les propriétés utiles à la cible sont listées pour les <<out>> ;
 '    les autres attributs de la page sont omis (...).
 
-class Runway <<planned>> {
+class Runway <<planned>> << (F,#B3D9FF) >> {
     designator : TextDesignatorType
     type : CodeRunwayType
     nominalLength : ValDistanceType
@@ -30,7 +30,7 @@ class Runway <<planned>> {
     abandoned : CodeYesNoType
 }
 
-class RunwayDirection <<planned>> {
+class RunwayDirection <<planned>> << (F,#B3D9FF) >> {
     designator : TextDesignatorType
     trueBearing : ValBearingType
     trueBearingAccuracy : ValAngleType
@@ -45,7 +45,7 @@ class RunwayDirection <<planned>> {
     precisionApproachGuidance : CodeApproachGuidanceType
 }
 
-class RunwayCentrelinePoint <<planned>> {
+class RunwayCentrelinePoint <<planned>> << (F,#B3D9FF) >> {
     role : CodeRunwayPointRoleType
     designator : TextDesignatorType
 }
@@ -59,14 +59,14 @@ class RunwayDeclaredDistanceValue <<planned>> {
     distanceAccuracy : ValDistanceType
 }
 
-class RunwayElement <<out>> {
+class RunwayElement <<out>> << (F,#B3D9FF) >> {
     type : CodeRunwayElementType
     length : ValDistanceType
     width : ValDistanceType
     gradeSeparation : CodeGradeSeparationType
 }
 
-class TouchDownLiftOff <<out>> {
+class TouchDownLiftOff <<out>> << (F,#B3D9FF) >> {
     designator : TextDesignatorType
     length : ValDistanceType
     width : ValDistanceType
@@ -75,7 +75,7 @@ class TouchDownLiftOff <<out>> {
     abandoned : CodeYesNoType
 }
 
-class GroundLightSystem <<out>> {
+class GroundLightSystem <<out>> << (F,#B3D9FF) >> {
     intensityLevel : CodeLightIntensityType
     colour : CodeColourType
 }
@@ -94,8 +94,9 @@ class RunwayDirectionLightSystem <<out>> {
     emergencyLighting : CodeYesNoType
 }
 
-class AirportHeliport <<out>>
-note right of AirportHeliport : voir aixm5_aerodrome.puml
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+}
 class ElevatedPoint <<out>>
 note right of ElevatedPoint : type géométrique (position + altitude) ;\ntype de données AIXM (hors périmètre)
 
@@ -105,12 +106,6 @@ note bottom of Runway
   (désignateur, seuil, cap, longueur, TORA/TODA/ASDA/LDA) pour TowerControl.
 end note
 
-AIXMFeature <|-- Runway
-AIXMFeature <|-- RunwayDirection
-AIXMFeature <|-- RunwayCentrelinePoint
-AIXMFeature <|-- RunwayElement
-AIXMFeature <|-- TouchDownLiftOff
-AIXMFeature <|-- GroundLightSystem
 GroundLightSystem <|-- ApproachLightingSystem
 GroundLightSystem <|-- RunwayDirectionLightSystem
 

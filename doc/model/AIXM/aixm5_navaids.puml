@@ -10,7 +10,7 @@
 title Vue Navaids - AIXM 5.1.1
 !include aixm5_common.puml
 
-class Navaid <<used>> {
+class Navaid <<used>> << (F,#B3D9FF) >> {
     type : CodeNavaidServiceType
     designator : CodeNavaidDesignatorType
     name : TextNameType
@@ -22,7 +22,7 @@ class Navaid <<used>> {
     location : ElevatedPoint [0..1]
 }
 
-abstract class NavaidEquipment <<used>> {
+abstract class NavaidEquipment <<used>> << (F,#B3D9FF) >> {
     designator : CodeNavaidDesignatorType
     name : TextNameType
     emissionClass : CodeRadioEmissionType
@@ -100,15 +100,16 @@ class MarkerBeacon <<out>> {
     designator : CodeNavaidDesignatorType
 }
 
-class RunwayDirection <<out>>
-note right of RunwayDirection : voir aixm5_runway.puml
-class AirportHeliport <<out>>
-note right of AirportHeliport : voir aixm5_aerodrome.puml
-class OrganisationAuthority <<out>>
-note right of OrganisationAuthority : voir aixm5_organisation.puml
+class RunwayDirection <<out>> {
+    voir aixm5_runway.puml
+}
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+}
+class OrganisationAuthority <<out>> {
+    voir aixm5_organisation.puml
+}
 
-AIXMFeature <|-- Navaid
-AIXMFeature <|-- NavaidEquipment
 NavaidEquipment <|-- VOR
 NavaidEquipment <|-- NDB
 NavaidEquipment <|-- Localizer
