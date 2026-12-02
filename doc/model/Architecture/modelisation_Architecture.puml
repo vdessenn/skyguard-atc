@@ -1,120 +1,117 @@
-@startuml modelisation-architecture
-title Vue Architecture Globale - Autostructuration de l'Espace Aérien
+@startuml modelisation_Architecture
+title Vue Architecture Globale - packages et flux de données (modèle cible)
 
-package "Backend" {
+skinparam package {
+    BackgroundColor<<planned>> #FFF2CC
+    BorderColor<<planned>> #D6B656
+}
+
+rectangle "Sources externes" {
+  database "AIXM XML\n(SIA France)" as AIXM
+  cloud "Fournisseur ADS-B" as ADSB
+  database "Fichiers JSON\n(data/)" as JSONFILES
+}
+
+package "Backend (Go)" {
   package "cmd" {
-    package "api" {
-      note as N1
-        Point d'entrée du serveur API
-        main.go
-      end note
-    }
+    package "api" as cmdapi
+    package "download-routes" as cmdroutes
+    package "get-airplanes-data" as cmdplanes
+    package "xml2json" as cmdxml
   }
 
   package "internal" {
-    package "agents" {
-      note as N2
-        Agents autonomes:
-        - aircraft.go
-        - towerControl.go
+    package "handler"
+    package "engine" {
+      note as NE
+        Boucle de tick, détection,
+        physique, routeur de messages,
+        initialisation de l'environnement
       end note
     }
-
-    package "environment" {
-      note as N3
-        Gestion de l'environnement
-        de simulation
+    package "agent" {
+      note as NA
+        Interface Agent, BaseAgent,
+        Aircraft, TowerControl, protocole
       end note
     }
-
     package "model" {
-      note as N4
-        Structures de données
-        (Object, Coordinate, etc.)
+      package "object" as modelobject
+    }
+    package "service" {
+      note as NS
+        Loader / converter AIXM,
+        fetchers (ADS-B, routes)
       end note
     }
-
-    package "objects" {
-      note as N5
-        Objets passifs de la simulation
+    package "infrastructure/persistence" {
+      package "aixm"
+      package "json"
+    }
+    package "config" <<planned>>
+    package "middleware" <<planned>> {
+      note as NM
+        CORS restreint, authentification,
+        timeouts http.Server
       end note
     }
-
-    package "services" {
-      note as N6
-        Logique métier et orchestration
-      end note
-    }
-
-    package "repository" {
-      note as N7
-        Accès aux données
-        et persistence
-      end note
-    }
-
-    package "api" {
-      package "handlers" {
-        note as N8
-          Gestionnaires de requêtes HTTP
-        end note
-      }
-
-      package "middleware" {
-        note as N9
-          Middlewares (authentification, logging, etc.)
-        end note
-      }
-
-      package "routes" {
-        note as N10
-          Définition des routes API
-        end note
-      }
-    }
-
-    package "config" {
-      note as N11
-        Configuration de l'application
-      end note
-    }
+    package "environment" <<planned>>
   }
 }
 
-package "Frontend" {
+package "Frontend (React)" {
   package "components" {
-    note as F1
-      Composants React réutilisables
+    note as NC
+      dont App.js
     end note
   }
-
-  package "pages" {
-    note as F2
-      Page de l'application
-    end note
-  }
-
-  note as F3
-    App.js - Composant racine
-    index.js - Point d'entrée
-  end note
+  package "hooks"
+  package "services" as fsvc
+  package "utils"
 }
 
 '====================
-' RELATIONS
+' DEPENDANCES (imports réels)
 '====================
+cmdapi ..> handler
+cmdapi ..> engine
+cmdapi ..> service
+cmdroutes ..> service
+cmdplanes ..> service
+cmdxml ..> service
 
-cmd ..> internal : uses
-handlers ..> services : calls
-services ..> agents : orchestrates
-services ..> environment : manages
-services ..> model : uses
-services ..> repository : persists
-environment ..> objects : contains
-environment ..> agents : contains
-agents ..> model : uses
+handler ..> engine
+engine ..> agent
+engine ..> model
+engine ..> modelobject
+engine ..> service
+engine ..> json
+service ..> aixm
 
+'====================
+' DEPENDANCES CIBLES
+'====================
+cmdapi ..> config
+cmdapi ..> middleware
+engine ..> environment
 
-Frontend ..> Backend : "HTTP/REST API"
+'====================
+' FLUX
+'====================
+AIXM --> aixm : lu par
+ADSB --> service : récupéré par
+service --> JSONFILES : écrit
+JSONFILES --> json : lu par
+
+components ..> hooks
+hooks ..> fsvc
+fsvc ..> utils
+
+note as REST
+  REST (polling) : /planes, /tags, /risks, /risks/summary,
+  /sectors, /simulationSpeed, /health, /data/
+end note
+fsvc ..> REST
+REST ..> handler
 
 @enduml

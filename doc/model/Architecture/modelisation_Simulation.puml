@@ -1,122 +1,88 @@
-@startuml modelisation
-title Vue Simulation - Modélisation de l'Autostructuration de l'Espace Aérien (Go)
+@startuml modelisation_Simulation
+title Vue Simulation - Pilotage et état (modèle cible, Go)
+!include modelisation_Base.puml
+' Vue de haut niveau : les classes marquées <<voir ...>> sont des références,
+' leur définition unique est dans la vue indiquée.
 
-'====================
-' STRUCTURES DE BASE
-'====================
-
-abstract class Simulation {
-    Name : string
-    StartTime : DateTime
-    EndTime : DateTime
-    + Initialize() : void
-    + Run() : void
-    + Terminate() : void
+skinparam class {
+    BackgroundColor<<planned>> #FFF2CC
+    BorderColor<<planned>> #D6B656
+    BackgroundColor<<ref>> #F2F2F2
 }
 
-abstract class Environment {
-    WeatherConditions : Weather
-    AirTrafficDensity : float64
-    + UpdateConditions() : void
+class Simulation {
+    Aircrafts : map[string]*Aircraft
+    Towers : map[string]*TowerControl
+    Sectors : []AirspaceSector
+    Risks : []CollisionRisk
+    Waypoints : map[string]Waypoint
+    RouteSegments : []RouteSegment
+    SpeedFactor : float64
+    + Start()
+    + Stop()
+    - step() <<tick 100 ms>>
 }
 
-class Weather {
+class MessageRouter {
+    inboxes : map[string]Mailbox
+    commandQueue : chan Command
+    + Route(msg : Message)
+}
+
+class Environment <<planned>> {
+    Weather : Weather
+    + UpdateConditions()
+}
+
+class Weather <<planned>> {
     WindSpeed : float64
     WindDirection : float64
     Visibility : float64
-    + GetCurrentWeather() : string
 }
 
-class AirTraffic {
-    CurrentAircraft : []Aircraft
-    + AddAircraft(aircraft : Aircraft) : void
-    + RemoveAircraft(aircraft : Aircraft) : void
-    + GetTrafficDensity() : float64
-}
-
-class SimulationMetrics {
+class SimulationMetrics <<planned>> {
     TotalFlights : int
     AverageDelay : float64
     CollisionIncidents : int
     + GenerateReport() : string
 }
 
-abstract class Object {
-    ID : int
-    Position : Coordinate
-    + State() : string
-    + Update() : void
+class RouteSegment {
+    From : Waypoint
+    To : Waypoint
 }
 
-class Coordinate {
-    Latitude : float64
-    Longitude : float64
-    Altitude : int
-}
+class Aircraft <<ref>> <<voir Agents>>
+class TowerControl <<ref>> <<voir Agents>>
+interface Agent <<ref>> <<voir Agents>>
+class Message <<ref>> <<voir Agents>>
+class Command <<ref>> <<voir Agents>>
+class CollisionRisk <<ref>> <<voir Detection>>
+class DetectionSystem <<ref>> <<voir Detection>>
+class AirspaceSector <<ref>> <<voir Infrastructure>>
 
-class Agent {
-}
+note right of Simulation
+  step() : physique → occupation des secteurs → détection
+  → arrivées → alertes → Percept/Decide/Act des agents.
+  Concurrence : mutex + goroutines, un worker par routage.
+end note
 
-class Aircraft {
-}
+Simulation "1" *-- "0..*" Aircraft
+Simulation "1" *-- "0..*" TowerControl
+Simulation "1" *-- "0..*" AirspaceSector
+Simulation "1" *-- "0..*" CollisionRisk
+Simulation "1" *-- "0..*" Waypoint
+Simulation "1" *-- "0..*" RouteSegment
+Simulation "1" *-- "1" MessageRouter
+Simulation ..> DetectionSystem : appelle à chaque tick
+Simulation "1" o-- "0..1" Environment
+Simulation "1" o-- "0..1" SimulationMetrics
+Environment *-- "1" Weather
 
-class TowerControl {
-}
+Agent <|.. Aircraft
+Agent <|.. TowerControl
+MessageRouter ..> Message : achemine
+MessageRouter ..> Command : file
+RouteSegment --> "2" Waypoint
 
-class DetectionSystem {
-}
-
-class CollisionRisk {
-}
-
-class Infrastructure {
-}
-
-class Airfield {
-}
-
-class Runway {
-}
-
-class AirspaceSector {
-}
-
-class RiskAnalyzer {
-}
-
-class WaypointRisk {
-}
-
-class DynamicRisk {
-}
-
-'====================
-' RELATIONS
-'====================
-Environment *-- Object : "contains"
-Object *-- "1..*" Agent : "is an"
-Object *-- "1..*" Infrastructure
-Object *-- "1..*" DetectionSystem
-Agent *-- "1..*" Aircraft : "is an"
-Agent *-- "1..*" TowerControl : "is an"
-
-Simulation *-- "1" Environment : "has"
-Simulation *-- "1" AirTraffic : "has"
-Simulation *-- "1" SimulationMetrics : "has"
-
-DetectionSystem *-- "0..*" CollisionRisk : "to detect"
-DetectionSystem *-- "1" RiskAnalyzer : "uses"
-
-CollisionRisk o-- "1..*" WaypointRisk : "related to"
-CollisionRisk o-- "1..*" DynamicRisk : "related to"
-
-Infrastructure *-- "1..*" Airfield : "is an"
-Infrastructure *-- "1..*" AirspaceSector : "is an"
-
-Airfield *-- "1..*" Runway : "has"
-
-Aircraft <-> TowerControl : "communicates with"
-TowerControl .> Aircraft : "can control"
-
-Agent ..> DetectionSystem : "utilizes"
 @enduml

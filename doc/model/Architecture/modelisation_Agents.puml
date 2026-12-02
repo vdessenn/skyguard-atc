@@ -1,22 +1,27 @@
 @startuml modelisation_Agents
-title Vue Agents - Modélisation des Agents (Go)
-'====================
-' STRUCTURES DE BASE
-'====================
+title Vue Agents - Modèle cible (Go)
+!include modelisation_Base.puml
 
-abstract class Object {
-    ID : int
-    Position : Coordinate
-    SignalStrength : float64
-    LastUpdated : string
-    + State() : string
-    + Update() : void
+skinparam class {
+    BackgroundColor<<planned>> #FFF2CC
+    BorderColor<<planned>> #D6B656
 }
 
-class Coordinate {
-    Latitude : float64
-    Longitude : float64
-    Altitude : int
+'====================
+' AGENTS
+'====================
+interface Agent {
+    + Percept(ctx) : error
+    + Decide(ctx) : error
+    + Act(ctx) : error
+    + Communicate(ctx) : error
+    + SetCommunicationUsed(types : []CommunicationType)
+    + CommunicationUsed() : []CommunicationType
+}
+
+class BaseAgent {
+    Callsign : string
+    - communicationUsed : []CommunicationType
 }
 
 class CommunicationType {
@@ -25,69 +30,118 @@ class CommunicationType {
     Range : float64
 }
 
-abstract class Agent {
-    Callsign : string
-    + Percept() : void
-    + Decide() : void
-    + Act() : void
-    + Communicate() : void
-    + SetCommunicationUsed(commType : CommunicationType) : void
-}
-
 class Aircraft {
-    Agent
     Type : AircraftType
+    Position : Coordinate
     Speed : float64
+    OptimalSpeed : float64
+    SpeedRegEnabled : bool
     Acceleration : float64
     ClimbRate : float64
-    TurnRadius : float64    
+    TurnRadius : float64
     Heading : int
     RemainingFuel : float64
     Autonomy : float64
-    FlightTime : string
     BurnRate : float64
-    CommunicationUsed : []CommunicationType
-    NextWaypoint : Waypoint
-    PreviousWaypoint : Waypoint
+    FlightTime : Duration
     FlightPlan : []Waypoint
-    + Navigate() : void
-
-    ' Actions spécifiques paramétrées
-    + SetSpeed(newSpeed : float64) : void
-    + SetAcceleration(newAcceleration : float64) : void
-    + SetClimbRate(newClimbRate : float64) : void
-    + SetTurnRadius(newTurnRadius : float64) : void
-    + SetAltitude(newAltitude : int) : void
-    + SetHeading(newHeading : int) : void
-    + SetFlightTime(newFlightTime : string) : void
-    + SetBurnRate(newBurnRate : float64) : void
-    + AjustTrajectory(newWaypoint : Waypoint) : void
-
-    + GetNextWaypoint() : Waypoint
-    + SetRemainingFuel(newRemainingFuel : float64) : void
-    + SetAutonomy(newAutonomy : float64) : void
-    + MonitorFuel() : void
-    + EmergencyProcedures() : void
-
-
+    PreviousWaypoint : Waypoint
+    NextWaypoint : Waypoint
+    DistanceToNext : float64
+    SegmentProgress : float64
+    Neighbors : []ADSBReport
+    + Navigate()
+    + AdjustTrajectory(newWaypoint : Waypoint)
+    + GetNextWaypoint() : (Waypoint, error)
+    + IsArrived() : bool
+    + MonitorFuel()
+    + EmergencyProcedures() <<planned>>
 }
 
 class TowerControl {
-    Agent
-    ControlledAircraft : []Aircraft
-    + ManageTakeoffLanding() : void
-    + ManageAirspace() : void
-    + ManageCollisionRisks() : void
+    Position : Coordinate
+    ControlledAircraft : []*Aircraft
+    + AssignAircraft(a : Aircraft)
+    + ReleaseAircraft(a : Aircraft)
+    + Run(mailbox : Mailbox)
+    + ManageTakeoffLanding() <<planned>>
+    + ManageAirspace() <<planned>>
+    + ManageCollisionRisks() <<planned>>
 }
+
+enum AircraftType {
+    ' valeurs : voir agent/types.go
+}
+
+'====================
+' PROTOCOLE DE MESSAGES
+'====================
+class Mailbox {
+    Inbox : chan Message
+    Outbox : chan Message
+    + Send(msg : Message) : error <<timeout 100 ms>>
+}
+
+class Message {
+    Type : MessageType
+    From : string
+    To : string
+    Payload : any
+}
+
+enum MessageType {
+    CONFLICT_ALERT
+    TOWER_DIRECTIVE
+    ACKNOWLEDGEMENT
+    ADSB
+    ARRIVAL_NOTIFICATION
+}
+
+class ADSBReport {
+    Callsign : string
+    Position : Coordinate
+    Speed : float64
+    Heading : int
+    Timestamp : time.Time
+}
+
+class ConflictAlert
+class TowerDirective
+class Acknowledgement
+class ArrivalNotification
+
+class Command {
+    Type : CommandType
+}
+
+note bottom of Message
+  Champs de Message / payloads : indicatifs,
+  voir agent/communication.go.
+end note
 
 '====================
 ' RELATIONS
 '====================
-Object *-- "1..*" Agent
-Agent *-- "1..*" Aircraft : "is an"
-Agent *-- "1..*" TowerControl : "is an"
+Agent <|.. Aircraft
+Agent <|.. TowerControl
+BaseAgent <|-- Aircraft : embarque
+BaseAgent <|-- TowerControl : embarque
+BaseAgent "1" o-- "0..*" CommunicationType
 
-Aircraft <-> TowerControl : "communicates with"
-TowerControl .> Aircraft : "can control"
+Aircraft *-- "1" AircraftType
+Aircraft "1" o-- "0..*" Waypoint : FlightPlan
+Aircraft "1" --> "0..*" ADSBReport : voisins
+TowerControl "1" o-- "0..*" Aircraft : controls
+
+Aircraft "1" --> "1" Mailbox
+TowerControl "1" --> "1" Mailbox
+Mailbox "1" o-- "0..*" Message
+Message --> MessageType
+Message ..> ADSBReport : payload
+Message ..> ConflictAlert : payload
+Message ..> TowerDirective : payload
+Message ..> Acknowledgement : payload
+Message ..> ArrivalNotification : payload
+TowerControl ..> Command : émet
 
 @enduml

@@ -1,0 +1,22 @@
+@startuml modelisation_Base
+' Socle partagé : types communs à toutes les vues (modèle cible).
+' Pas de title ici : il écraserait celui de la vue qui inclut ce fichier.
+' Inclus par les autres vues : !include modelisation_Base.puml
+' Une seule définition par concept. Ne pas redéclarer ailleurs.
+' Cible : model.Coordinate / agent.Coordinate et object.Waypoint / agent.Waypoint
+' doivent converger vers ces deux types.
+
+class Coordinate {
+    Latitude : float64 <<degrés>>
+    Longitude : float64 <<degrés>>
+    Altitude : int <<ft>>
+}
+
+class Waypoint {
+    Name : string
+    Position : Coordinate
+}
+
+Waypoint *-- "1" Coordinate
+
+@enduml

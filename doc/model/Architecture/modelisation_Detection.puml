@@ -1,64 +1,69 @@
-@startuml modelisation-Detection
-title Vue Détection - Modélisation des Risques de Collision et de la Détection (Go)
-'====================
-' STRUCTURES DE BASE
-'====================
-abstract class Object {
-    ID : int
-    Position : Coordinate
-    + Update() : void
-}
+@startuml modelisation_Detection
+title Vue Détection - Risques de collision (modèle cible, Go)
+!include modelisation_Base.puml
 
-class Coordinate {
-    Latitude : float64
-    Longitude : float64
-    Altitude : int
+skinparam class {
+    BackgroundColor<<planned>> #FFF2CC
+    BorderColor<<planned>> #D6B656
 }
-
 
 class DetectionSystem {
-    Name : string
-    + DetectRisks() : []CollisionRisk
+    + DetectRisks(aircraft : map[string]Aircraft) : []CollisionRisk
 }
+note right of DetectionSystem
+  Existant : fonction engine.DetectConflicts
+  (paires d'avions, O(n²), appelée à chaque tick).
+  Cible : la ranger derrière ce type.
+end note
 
-abstract class RiskAnalyzer {
-    + AnalyzeRisks(detections : []CollisionRisk) : []CollisionRisk
-    + PrioritizeRisks(risks : []CollisionRisk) : []CollisionRisk
-    + GenerateReports(risks : []CollisionRisk) : string
+class RiskAnalyzer <<planned>> {
+    + Prioritize(risks : []CollisionRisk) : []CollisionRisk
+    + GenerateReport(risks : []CollisionRisk) : string
 }
 
 abstract class CollisionRisk {
-    RiskLevel : RiskLevel
-    radius : int
-    + GetSeverity() : string
-    + GetLevel() : RiskLevel
-    + IsInZone(coord : Coordinate) : bool
-}
-
-enum RiskLevel {
-  Collision
-  RiskOfCollision
-  SafetyNotAssured
-  NoRiskOfCollision
-  RiskUnknown
-}
-
-class WaypointRisk {
-    ConflictWaypoint : Waypoint
-    ConcernedAircraft : []Aircraft
+    ID : string <<canonique : callsigns triés>>
+    Level : RiskLevel
+    Message : string
+    Location : Coordinate
 }
 
 class DynamicRisk {
-  Aircraft1 : Aircraft
-  Aircraft2 : Aircraft
-  ClosureRate : float64
+    Aircraft1ID : string
+    Aircraft2ID : string
+    Distance : float64 <<NM>>
+    ClosureRate : float64 <<kt>> <<planned>>
 }
-'====================
-' RELATIONS
-'====================
-Object *-- "1..*" DetectionSystem
-DetectionSystem *-- "1" RiskAnalyzer : "uses"
-DetectionSystem *-- "0..*" CollisionRisk : "to detect"
-CollisionRisk o-- "1..*" WaypointRisk : "related to"
-CollisionRisk o-- "1..*" DynamicRisk : "related to"
+
+class WaypointRisk <<planned>> {
+    ConflictWaypoint : Waypoint
+    ConcernedAircraftIDs : []string
+}
+
+enum RiskLevel {
+    COLLISION
+    RISK
+    WARNING
+}
+note right of RiskLevel
+  3 niveaux, comme le code.
+  "Pas de risque" = aucun CollisionRisk émis.
+end note
+
+note as Thresholds
+  Seuils (engine/detection.go) :
+  - avions sous 100 ft ignorés
+  - conflit si < 5 NM horizontal ET < 1000 ft vertical
+  - COLLISION < 1 NM ; RISK < 2,5 NM ; sinon WARNING
+end note
+
+DetectionSystem "1" --> "0..*" CollisionRisk : détecte
+DetectionSystem ..> RiskAnalyzer : utilise
+CollisionRisk <|-- DynamicRisk
+CollisionRisk <|-- WaypointRisk
+CollisionRisk --> "1" RiskLevel
+CollisionRisk --> "1" Coordinate
+WaypointRisk --> "1" Waypoint
+DetectionSystem .. Thresholds
+
 @enduml

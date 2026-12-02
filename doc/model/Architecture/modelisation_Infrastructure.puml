@@ -1,58 +1,40 @@
 @startuml modelisation_Infrastructure
-title Vue Infrastructure - Modélisation de l'Infrastructure Aéroportuaire et Aérienne (Go)
-'====================
-' STRUCTURES DE BASE
-'====================
+title Vue Infrastructure - Aérodromes et espaces aériens (modèle cible, Go)
+!include modelisation_Base.puml
 
-abstract class Object {
-    ID : int
-    Position : Coordinate
-}
-
-class Coordinate {
-    Latitude : float64
-    Longitude : float64
-    Altitude : int
+skinparam class {
+    BackgroundColor<<planned>> #FFF2CC
+    BorderColor<<planned>> #D6B656
 }
 
 abstract class Infrastructure {
-
+    ID : string
+    Name : string
 }
 
-class Airfield {
-    Infrastructure
-    NameOACI : string
-    Runways : []Runway
+class Airfield <<planned>> {
+    ICAO : string
+    Position : Coordinate
     + OpenToTraffic() : bool
 }
 
-class Runway {
-    Name : string
-    Length : int
+class Runway <<planned>> {
+    Designator : string
+    Length : float64 <<m>>
+    Heading : float64 <<degrés vrais>>
     + IsInService() : bool
 }
 
 class AirspaceSector {
-    Infrastructure
-    Code : SectorName
-    Type : AirspaceType
-    Category : AirspaceCategory
-    Boundaries : []Coordinate
+    Boundary : []Coordinate
+    Counts : int
+    Category : AirspaceCategory <<planned>>
+    FloorFt : int <<planned>>
+    CeilingFt : int <<planned>>
+    + IsPointInside(c : Coordinate) : bool
 }
 
-enum SectorName {
-    FIR_BREST
-    FIR_PARIS
-    FIR_REIMS
-    FIR_MARSEILLE
-}
-
-enum AirspaceType {
-    CONTROLLED
-    UNCONTROLLED
-}
-
-enum AirspaceCategory {
+enum AirspaceCategory <<planned>> {
     A
     B
     C
@@ -62,12 +44,24 @@ enum AirspaceCategory {
     G
 }
 
-'====================
-' RELATIONS
-'====================
-Object *-- "1..*" Infrastructure
-Infrastructure *-- "1..*" Airfield : "is an"
-Infrastructure *-- "1..*" AirspaceSector : "is an"
-Airfield *-- "1..*" Runway : "has"
+note bottom of AirspaceSector
+  Existant : model.Sector (ID, Name, Boundary, Counts).
+  Cible : limites verticales et classe d'espace,
+  issues de AIXM 5.x (Airspace / AirspaceVolume).
+end note
+
+note bottom of Runway
+  Aujourd'hui les aérodromes sont réduits à des Waypoint
+  (engine/setup.go) ; aucun type de domaine.
+  Cible : alimenter Airfield / Runway depuis AIXM 5.x
+  (AirportHeliport, Runway, RunwayDirection).
+end note
+
+Infrastructure <|-- Airfield
+Infrastructure <|-- AirspaceSector
+Airfield "1" *-- "0..*" Runway : possède
+Airfield *-- "1" Coordinate
+AirspaceSector *-- "3..*" Coordinate : Boundary
+AirspaceSector --> "0..1" AirspaceCategory
 
 @enduml
