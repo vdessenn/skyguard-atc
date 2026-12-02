@@ -1,0 +1,138 @@
+@startuml aixm5_apron_taxiway
+title Vue Aire de trafic et voies de circulation, compléments - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/) :
+'   Class_DeicingArea.html, Class_PassengerLoadingBridge.html, Class_Road.html, Class_GuidanceLine.html,
+'   Class_TaxiHoldingPosition.html, Class_ApronAreaAvailability.html, Class_ApronAreaUsage.html,
+'   Class_ManoeuvringAreaAvailability.html, Class_ManoeuvringAreaUsage.html,
+'   Class_Apron.html, Class_Taxiway.html, Class_AircraftStand.html, Class_RunwayDirection.html,
+'   Class_TouchDownLiftOff.html (rôle isOperationalBy uniquement), Class_RunwayCentrelinePoint.html
+' Omises (lisibilité) : hasAnnotations (Note) ; appliesToSelection (ConditionCombination) et hasContactInstructions
+'   (ContactInformation) de UsageCondition ; GuidanceLine -> RunwayCentrelinePoint (connects) ;
+'   isOperationalBy de RunwayElement, TaxiwayElement, ApronElement et SeaplaneLandingArea ;
+'   hasSurfaceDescribedBy (SurfaceCharacteristics) de DeicingArea et Road ; associations vers les lignes de
+'   guidage de GuidanceLine (connects) vers AircraftStand/Apron/TouchDownLiftOff/Taxiway : seules Taxiway, Apron et AircraftStand sont tracées.
+
+class GuidanceLine <<planned>> << (F,#B3D9FF) >> {
+    designator : TextNameType
+    type : CodeGuidanceLineType
+    maxSpeed : ValSpeedType
+    usageDirection : CodeDirectionType
+}
+
+class TaxiHoldingPosition <<planned>> << (F,#B3D9FF) >> {
+    landingCategory : CodeHoldingCategoryType
+    status : CodeStatusOperationsType
+}
+
+class DeicingArea <<out>> << (F,#B3D9FF) >> {
+}
+
+class PassengerLoadingBridge <<out>> << (F,#B3D9FF) >> {
+    type : CodeLoadingBridgeType
+}
+
+class Road <<out>> << (F,#B3D9FF) >> {
+    designator : TextNameType
+    status : CodeStatusOperationsType
+    type : CodeRoadType
+    abandoned : CodeYesNoType
+}
+
+class ApronAreaAvailability <<out>> {
+    operationalStatus : CodeStatusAirportType
+    warning : CodeAirportWarningType
+}
+
+class ApronAreaUsage <<out>> {
+    type : CodeUsageLimitationType
+    priorPermission : ValDurationType
+}
+
+class ManoeuvringAreaAvailability <<out>> {
+    operationalStatus : CodeStatusAirportType
+    warning : CodeAirportWarningType
+}
+
+class ManoeuvringAreaUsage <<out>> {
+    operation : CodeOperationManoeuvringAreaType
+    type : CodeUsageLimitationType
+    priorPermission : ValDurationType
+}
+
+' Stubs : définis dans d'autres vues
+class Taxiway <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class Apron <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class AircraftStand <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class AirportHeliport <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class Runway <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class RunwayDirection <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class TouchDownLiftOff <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class ElevatedPoint <<out>> {
+    voir aixm5_obstacle.puml
+}
+class ElevatedCurve <<out>> {
+    voir aixm5_obstacle.puml
+}
+class ElevatedSurface <<out>> {
+    voir aixm5_obstacle.puml
+}
+class UsageCondition <<out>> {
+    voir aixm5_aerodrome.puml
+}
+abstract class PropertiesWithSchedule <<out>> {
+    voir aixm5_time.puml
+}
+
+PropertiesWithSchedule <|-- ApronAreaAvailability
+PropertiesWithSchedule <|-- ManoeuvringAreaAvailability
+UsageCondition <|-- ApronAreaUsage
+UsageCondition <|-- ManoeuvringAreaUsage
+
+GuidanceLine "0..*" --> "0..*" Taxiway : connects (connectedTaxiway)
+GuidanceLine "0..*" --> "0..*" Apron : connects (connectedApron)
+GuidanceLine "0..*" --> "0..*" AircraftStand : connects (connectedStand)
+GuidanceLine "0..*" --> "0..*" TouchDownLiftOff : connects (connectedTouchDownLiftOff)
+GuidanceLine "0..*" --> "0..1" ElevatedCurve : hasShape (extent)
+
+TaxiHoldingPosition "0..*" --> "0..1" GuidanceLine : isLocatedOn (associatedGuidanceLine)
+TaxiHoldingPosition "0..*" --> "0..*" Runway : preventsEntryOn (protectedRunway)
+TaxiHoldingPosition "0..*" --> "0..1" ElevatedPoint : isLocatedAt (location)
+
+DeicingArea "0..*" --> "0..1" AircraftStand : isLocatedAt (standLocation)
+DeicingArea "0..*" --> "0..1" Apron : isLocatedOn (associatedApron)
+DeicingArea "0..*" --> "0..1" Taxiway : isLocatedOn (taxiwayLocation)
+DeicingArea "0..*" --> "0..1" ElevatedSurface : hasExtent (extent)
+DeicingArea "1" *-- "0..*" ApronAreaAvailability : isOperationalBy (availability)
+
+PassengerLoadingBridge "0..*" --> "0..*" AircraftStand : hasLoadingBridge (associatedStand)
+PassengerLoadingBridge "0..*" --> "0..1" ElevatedSurface : hasExtent (extent)
+
+Road "0..*" --> "0..1" AirportHeliport : isSituatedAt (associatedAirport)
+Road "0..*" --> "0..*" AircraftStand : givesAccessTo (accessibleStand)
+Road "0..*" --> "0..1" ElevatedSurface : hasExtent (surfaceExtent)
+
+Apron "1" *-- "0..*" ApronAreaAvailability : isOperationalBy (availability)
+AircraftStand "1" *-- "0..*" ApronAreaAvailability : isOperationalBy (availability)
+ApronAreaAvailability "1" *-- "0..*" ApronAreaUsage : isRegulatedBy (usage)
+
+Taxiway "1" *-- "0..*" ManoeuvringAreaAvailability : isOperationalBy (availability)
+RunwayDirection "1" *-- "0..*" ManoeuvringAreaAvailability : isOperationalBy (availability)
+ManoeuvringAreaAvailability "1" *-- "0..*" ManoeuvringAreaUsage : isRegulatedBy (usage)
+
+@enduml

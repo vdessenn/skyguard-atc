@@ -84,12 +84,20 @@ class Runway <<out>> << (F,#B3D9FF) >> {
     voir aixm5_runway.puml (piste)
 }
 class ElevatedPoint <<out>> {
-    voir aixm5_obstacle.puml (ElevatedPoint)
+    voir aixm5_obstacle.puml
 }
 class OrganisationAuthority <<out>> {
     voir aixm5_organisation.puml (organisation)
 }
-class UsageCondition <<out>>
+' UsageCondition : définition portée ici (source : Class_UsageCondition.html).
+' Spécialisée en AirportHeliportUsage, ApronAreaUsage (aixm5_apron_taxiway.puml)
+' et ManoeuvringAreaUsage (aixm5_apron_taxiway.puml). Associations omises : appliesToSelection
+' (ConditionCombination, voir aixm5_airport_areas.puml), hasContactInstructions (ContactInformation,
+' voir aixm5_shared.puml), hasAnnotations (Note).
+abstract class UsageCondition <<out>> {
+    type : CodeUsageLimitationType
+    priorPermission : ValDurationType
+}
 class Service <<out>> << (F,#B3D9FF) >> {
     voir aixm5_organisation.puml (services, conditions d'usage)
 }

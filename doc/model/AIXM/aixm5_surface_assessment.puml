@@ -1,0 +1,86 @@
+@startuml aixm5_surface_assessment
+title Vue Surfaces d'évaluation et obstacles - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/) :
+'   AIXM/Class_ObstacleAssessmentArea.html, Class_Obstruction.html, Class_ObstaclePlacement.html,
+'   Class_AltitudeAdjustment.html, Class_ObstacleArea.html, Class_ObstacleAreaOrigin.html,
+'   Class_HoldingAssessment.html
+' Notes :
+'  - ObstacleAreaOrigin est un choix abstrait : un seul propriétaire (aéroport, direction de piste ou organisation).
+'  - Cardinalités : côté cible (page de la classe source). Côté source : non donné, supposé 0..*.
+' Omises : AircraftCharacteristic, Curve, Surface, Note (associations non représentées).
+
+class ObstacleArea <<planned>> << (F,#B3D9FF) >> {
+    type : CodeObstacleAreaType
+    obstructionIdSurfaceCondition : CodeObstacleAssessmentSurfaceType
+}
+
+abstract class ObstacleAreaOrigin <<out>> <<choice>>
+
+class ObstacleAssessmentArea <<planned>> {
+    type : CodeObstacleAssessmentSurfaceType
+    sectionNumber : NoNumberType
+    slope : ValSlopeType
+    assessedAltitude : ValDistanceVerticalType
+    slopeLowerAltitude : ValDistanceVerticalType
+    gradientLowHigh : ValSlopeType
+    surfaceZone : CodeObstructionIdSurfaceZoneType
+    safetyRegulation : TextNameType
+}
+
+class Obstruction <<planned>> {
+    requiredClearance : ValDistanceType
+    minimumAltitude : ValDistanceVerticalType
+    surfacePenetration : CodeYesNoType
+    slopePenetration : ValAngleType
+    controlling : CodeYesNoType
+    closeIn : CodeYesNoType
+}
+
+class ObstaclePlacement <<out>> {
+    obstacleBearing : ValBearingType
+    obstacleDistance : ValDistanceType
+    pointType : TextNameType
+    obstaclePlacement : CodeSideType
+}
+
+class AltitudeAdjustment <<out>> {
+    altitudeAdjustmentType : CodeAltitudeAdjustmentType
+    primaryAlternateMinimum : CodeYesNoType
+    altitudeAdjustment : ValDistanceVerticalType
+    localRemoteCode : CodeYesNoType
+}
+
+class HoldingAssessment <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_holding.puml
+}
+
+class VerticalStructure <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_obstacle.puml
+}
+
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+}
+
+class RunwayDirection <<planned>> {
+    voir aixm5_runway.puml
+}
+
+class OrganisationAuthority <<out>> {
+    voir aixm5_organisation.puml
+}
+
+ObstacleArea "0..*" --> "0..1" ObstacleAreaOrigin : reference
+ObstacleArea "0..*" --> "0..*" VerticalStructure : obstacle
+ObstacleAreaOrigin "0..*" --> "0..1" AirportHeliport : ownerAirport
+ObstacleAreaOrigin "0..*" --> "0..1" RunwayDirection : ownerRunway
+ObstacleAreaOrigin "0..*" --> "0..1" OrganisationAuthority : ownerOrganisation
+HoldingAssessment "0..*" --> "0..*" ObstacleAssessmentArea : obstacleAssessment
+ObstacleAssessmentArea "0..*" --> "0..*" Obstruction : significantObstacle
+Obstruction "0..*" --> "0..1" VerticalStructure : theVerticalStructure
+Obstruction "0..*" --> "0..*" AltitudeAdjustment : adjustment
+Obstruction "0..*" --> "0..*" ObstaclePlacement : obstaclePlacement
+
+@enduml

@@ -1,0 +1,82 @@
+@startuml aixm5_extensions
+' Sources (AIXM 5.1.1 UML HTML), pages Class_<X>.html sous https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/ :
+'   AirspaceVolumeDependency, AuthorityForAirspace, GeoBorder, ChangeOverPoint, RouteDME, SignificantPointInAirspace,
+'   OrganisationAuthorityAssociation, UnitAvailability, UnitDependency
+' Les cardinalites d'attributs ne sont pas publiees : omises. Cardinalites d'associations : tables "Navigable associations".
+' Cote source des associations : non publie, non indique. Les classes d'association (AirspaceVolumeDependency,
+'   OrganisationAuthorityAssociation, UnitDependency) sont liees aux deux classes qu'elles caracterisent ; roles/cardinalites non publies.
+' Omises : hasAnnotations (0..* vers Note) ; UnitAvailability herite de PropertiesWithSchedule (isComposedOf -> Timesheet 0..*),
+'   son lien depuis Unit n'est pas sur sa page (non lu) ; Point Reference : traite dans un autre fichier.
+title Vue Extensions (espace aerien, routes, points, organisation) - AIXM 5.1.1
+
+!include aixm5_common.puml
+
+class GeoBorder <<planned>> << (F,#B3D9FF) >> {
+    name : TextNameType
+    type : CodeGeoBorderType
+}
+class AuthorityForAirspace <<out>> << (F,#B3D9FF) >> {
+    type : CodeAuthorityType
+}
+class AirspaceVolumeDependency <<out>> {
+    dependency : CodeAirspaceDependencyType
+}
+class ChangeOverPoint <<planned>> << (F,#B3D9FF) >> {
+    distance : ValDistanceType
+}
+class RouteDME <<out>> << (F,#B3D9FF) >> {
+    criticalDME : CodeYesNoType
+    satisfactory : CodeYesNoType
+}
+class SignificantPointInAirspace <<out>> << (F,#B3D9FF) >> {
+    type : CodeAirspacePointRoleType
+    relativeLocation : CodeAirspacePointPositionType
+}
+class OrganisationAuthorityAssociation <<out>> {
+    type : CodeOrganisationHierarchyType
+}
+class UnitAvailability <<out>> {
+    operationalStatus : CodeStatusOperationsType
+}
+class UnitDependency <<out>> {
+    type : CodeUnitDependencyType
+}
+
+class Airspace <<out>> {
+    voir aixm5_airspace.puml
+}
+class AirspaceVolume <<out>> {
+    voir aixm5_airspace.puml
+}
+class Curve <<out>> {
+    voir aixm5_airspace.puml
+}
+class SignificantPoint <<out>> {
+    voir aixm5_routes.puml
+}
+class RoutePortion <<out>> {
+    voir aixm5_routes.puml
+}
+class DME <<out>> {
+    voir aixm5_navaids.puml
+}
+class OrganisationAuthority <<out>> {
+    voir aixm5_organisation.puml
+}
+class Unit <<out>> {
+    voir aixm5_organisation.puml
+}
+
+GeoBorder --> "0..1" Curve : border
+AuthorityForAirspace --> "0..1" Airspace : assignedAirspace
+AuthorityForAirspace --> "0..1" OrganisationAuthority : responsibleOrganisation
+(AirspaceVolume, Airspace) .. AirspaceVolumeDependency
+ChangeOverPoint --> "0..1" SignificantPoint : location
+ChangeOverPoint --> "0..1" RoutePortion : applicableRoutePortion
+RouteDME --> "0..1" DME : referencedDME
+RouteDME --> "0..1" RoutePortion : applicableRoutePortion
+SignificantPointInAirspace --> "0..1" Airspace : containingAirspace
+SignificantPointInAirspace --> "0..1" SignificantPoint : location
+(OrganisationAuthority, OrganisationAuthority) .. OrganisationAuthorityAssociation
+(Unit, Unit) .. UnitDependency
+@enduml

@@ -1,0 +1,77 @@
+@startuml aixm5_holding
+title Vue Attentes (Holding) - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/) :
+'   AIXM/Class_HoldingPattern.html, Class_HoldingPatternLength.html, Class_HoldingPatternDistance.html,
+'   Class_HoldingPatternDuration.html, Class_UnplannedHolding.html, Class_HoldingAssessment.html
+' Notes :
+'  - HoldingPatternLength est un choix abstrait (<<choice>>) : distance, durée ou point de fin.
+'  - Cardinalités : côté cible (page de la classe source). Côté source : non donné, supposé 0..*.
+'  - Aucun héritage lu pour HoldingAssessment/UnplannedHolding : aucun représenté.
+' Omises : aucune (ObstacleAssessmentArea et SegmentPoint en stubs ; Curve, Note non représentées).
+
+class HoldingPattern <<planned>> << (F,#B3D9FF) >> {
+    type : CodeHoldingUsageType
+    outboundCourse : ValBearingType
+    outboundCourseType : CodeCourseType
+    inboundCourse : ValBearingType
+    turnDirection : CodeDirectionTurnType
+    upperLimit : ValDistanceVerticalType
+    upperLimitReference : CodeVerticalReferenceType
+    lowerLimit : ValDistanceVerticalType
+    lowerLimitReference : CodeVerticalReferenceType
+    speedLimit : ValSpeedType
+    instruction : TextInstructionType
+    nonStandardHolding : CodeYesNoType
+}
+
+abstract class HoldingPatternLength <<planned>> <<choice>>
+
+class HoldingPatternDistance <<planned>> {
+    length : ValDistanceType
+}
+
+class HoldingPatternDuration <<planned>> {
+    duration : ValDurationType
+}
+
+class UnplannedHolding <<planned>> << (F,#B3D9FF) >> {
+    unplannedHolding : CodeApprovalType
+    authorizedAltitude : ValDistanceVerticalType
+    altitudeReference : CodeVerticalReferenceType
+    controlledAirspace : CodeYesNoType
+}
+
+class HoldingAssessment <<out>> << (F,#B3D9FF) >> {
+    upperLimit : ValDistanceVerticalType
+    upperLimitReference : CodeVerticalReferenceType
+    lowerLimit : ValDistanceVerticalType
+    lowerLimitReference : CodeVerticalReferenceType
+    speedLimit : ValSpeedType
+    patternTemplate : TextNameType
+    turbulentAir : CodeYesNoType
+    legLengthToward : ValDistanceType
+    legLengthAway : ValDistanceType
+}
+
+abstract class SegmentPoint <<planned>> {
+    voir aixm5_routes.puml
+}
+
+class ObstacleAssessmentArea <<planned>> {
+    voir aixm5_surface_assessment.puml
+}
+
+HoldingPattern "0..1" --> "0..1" HoldingPatternLength : outboundLegSpan
+HoldingPatternLength "0..1" --> "0..1" HoldingPatternDistance : endDistance
+HoldingPatternLength "0..1" --> "0..1" HoldingPatternDuration : endTime
+HoldingPatternLength "0..1" --> "0..1" SegmentPoint : endPoint
+HoldingPattern "0..*" --> "0..1" SegmentPoint : holdingPoint
+UnplannedHolding "0..*" --> "0..1" SegmentPoint : holdingPoint
+HoldingAssessment "0..*" --> "0..1" SegmentPoint : holdingPoint
+HoldingAssessment "0..*" --> "0..1" HoldingPattern : assessedHoldingPattern
+HoldingAssessment "0..*" --> "0..1" UnplannedHolding : unplannedHolding
+HoldingAssessment "0..*" --> "0..*" ObstacleAssessmentArea : obstacleAssessment
+
+@enduml

@@ -1,0 +1,117 @@
+@startuml aixm5_airport_areas
+title Vue Aérodrome, compléments (zones, altimétrie, surfaces) - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/) :
+'   Class_AirportHeliportCollocation.html, Class_AirportHeliportResponsibilityOrganisation.html,
+'   Class_AirportHotSpot.html, Class_AltimeterSource.html, Class_AltimeterSourceStatus.html, Class_City.html,
+'   Class_ConditionCombination.html, Class_NonMovementArea.html, Class_SurfaceCharacteristics.html,
+'   Class_SurveyControlPoint.html, Class_WorkArea.html, Class_WorkareaActivity.html
+' AirportHeliportProtectionArea (abstraite) : voir aixm5_runway_equipment.puml, avec ses sous-classes.
+' Omises (lisibilité) : l'association hasAnnotations (Note) de chaque classe ; dependsOnFlight, dependsOnAircraft,
+'   dependsOnWeather de ConditionCombination (FlightCharacteristic, AircraftCharacteristic, Meteorology) ;
+'   les associations héritées de PropertiesWithSchedule (appliesSpecialDatesOf, isComposedOf).
+' AirportHeliportResponsibilityOrganisation = classe d'association de AirportHeliport/OrganisationAuthority (cardinalité 0..* supposée, page AirportHeliport non lue).
+' Les associations AirportHeliport -> City / AltimeterSource / SurveyControlPoint ... ne sont pas lues ici
+'   (pages AirportHeliport non consultées) : seules les associations navigables depuis les classes lues sont tracées.
+
+class AirportHotSpot <<planned>> << (F,#B3D9FF) >> {
+    designator : TextDesignatorType
+    instruction : TextInstructionType
+}
+
+class NonMovementArea <<planned>> << (F,#B3D9FF) >> {
+}
+
+class WorkArea <<out>> << (F,#B3D9FF) >> {
+    type : CodeWorkAreaType
+    plannedOperational : DateType
+}
+
+class WorkareaActivity <<out>> {
+    isActive : CodeYesNoType
+}
+
+class AltimeterSource <<out>> << (F,#B3D9FF) >> {
+    isRemote : CodeYesNoType
+    isPrimary : CodeYesNoType
+}
+
+class AltimeterSourceStatus <<out>> {
+    operationalStatus : CodeStatusOperationsType
+}
+
+class SurveyControlPoint <<out>> << (F,#B3D9FF) >> {
+    designator : TextNameType
+}
+
+class AirportHeliportCollocation <<out>> << (F,#B3D9FF) >> {
+    type : CodeAirportHeliportCollocationType
+}
+
+class AirportHeliportResponsibilityOrganisation <<out>> {
+    role : CodeAuthorityRoleType
+}
+
+class City <<out>> {
+    name : TextNameType
+}
+
+class SurfaceCharacteristics <<out>> {
+    composition : CodeSurfaceCompositionType
+    preparation : CodeSurfacePreparationType
+    surfaceCondition : CodeSurfaceConditionType
+    classPCN : ValPCNType
+    pavementTypePCN : CodePCNPavementType
+    pavementSubgradePCN : CodePCNSubgradeType
+    maxTyrePressurePCN : CodePCNTyrePressureType
+    evaluationMethodPCN : CodePCNMethodType
+    classLCN : ValLCNType
+    weightSIWL : ValWeightType
+    tyrePressureSIWL : ValPressureType
+    weightAUW : ValWeightType
+}
+
+class ConditionCombination <<out>> {
+    logicalOperator : CodeLogicalOperatorType
+}
+
+' Stubs : définis dans d'autres vues
+class AirportHeliport <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class ElevatedPoint <<out>> {
+    voir aixm5_obstacle.puml
+}
+class ElevatedSurface <<out>> {
+    voir aixm5_obstacle.puml
+}
+class OrganisationAuthority <<out>> {
+    voir aixm5_organisation.puml
+}
+abstract class PropertiesWithSchedule <<out>> {
+    voir aixm5_time.puml
+}
+
+PropertiesWithSchedule <|-- AirportHeliportResponsibilityOrganisation
+PropertiesWithSchedule <|-- AltimeterSourceStatus
+PropertiesWithSchedule <|-- WorkareaActivity
+PropertiesWithSchedule <|-- ConditionCombination
+
+AirportHotSpot "0..*" --> "0..1" AirportHeliport : isLocatedAt (affectedAirport)
+AirportHotSpot "0..*" --> "0..1" ElevatedSurface : hasShape (area)
+NonMovementArea "0..*" --> "0..1" AirportHeliport : isSituatedAt (associatedAirportHeliport)
+NonMovementArea "0..*" --> "0..1" ElevatedSurface : hasExtent (extent)
+WorkArea "0..*" --> "0..1" AirportHeliport : isSituatedAt (associatedAirportHeliport)
+WorkArea "0..*" --> "0..1" ElevatedSurface : hasExtent (extent)
+WorkArea "1" *-- "0..*" WorkareaActivity : isAvailable (activation)
+AltimeterSource "1" *-- "0..*" AltimeterSourceStatus : isAvailableOn (availability)
+SurveyControlPoint "0..*" --> "0..1" AirportHeliport : isSituatedAt (associatedAirportHeliport)
+SurveyControlPoint "0..*" --> "0..1" ElevatedPoint : hasPosition (location)
+AirportHeliportCollocation "0..*" --> "0..1" AirportHeliport : isHostedBy (hostAirport)
+AirportHeliportCollocation "0..*" --> "0..1" AirportHeliport : hosts (dependentAirport)
+AirportHeliport "0..*" --> "0..*" OrganisationAuthority : isUnderResponsibilityOf
+(AirportHeliport, OrganisationAuthority) .. AirportHeliportResponsibilityOrganisation
+ConditionCombination "0..*" --> "0..*" ConditionCombination : dependsOnCombination (subCondition)
+
+@enduml

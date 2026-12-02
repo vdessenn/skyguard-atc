@@ -1,0 +1,69 @@
+@startuml aixm5_navigation_area
+title Vue Aires de navigation au départ - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/) :
+'   Class_NavigationArea.html, Class_NavigationAreaSector.html, Class_NavigationAreaRestriction.html,
+'   Class_SectorDesign.html, Class_DepartureArrivalCondition.html
+' Notes : LandingTakeoffAreaCollection est dans aixm5_procedures.puml (liée à SID/STAR).
+'  - Cardinalités côté source déduites (« 0..* »), les pages ne les donnent pas.
+' Omises : associations vers Surface (extent), Obstruction (significantObstacle), AircraftCharacteristic (engineType), Note.
+
+class NavigationArea <<out>> << (F,#B3D9FF) >> {
+    navigationAreaType : CodeNavigationAreaType
+    minimumCeiling : ValDistanceVerticalType
+    minimumVisibility : ValDistanceType
+}
+
+class NavigationAreaSector <<out>>
+
+class SectorDesign <<out>> {
+    turnDirection : CodeDirectionTurnType
+    designGradient : ValSlopeType
+    terminationAltitude : ValDistanceVerticalType
+    turnPermitted : CodeYesNoType
+}
+
+class NavigationAreaRestriction <<out>> << (F,#B3D9FF) >> {
+    type : CodeNavigationAreaRestrictionType
+}
+
+class DepartureArrivalCondition <<planned>> {
+    minimumEnrouteAltitude : ValDistanceVerticalType
+    minimumCrossingAtEnd : ValDistanceVerticalType
+    minimumCrossingAtEndReference : CodeVerticalReferenceType
+    maximumCrossingAtEnd : ValDistanceVerticalType
+    maximumCrossingAtEndReference : CodeVerticalReferenceType
+}
+
+' Stubs
+class StandardInstrumentDeparture <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class Procedure <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class DepartureLeg <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_legs.puml
+}
+class SignificantPoint <<used>> <<choice>> {
+    voir aixm5_routes.puml
+}
+class CircleSector <<out>> {
+    voir aixm5_minima_areas.puml
+}
+class ObstacleAssessmentArea <<out>> {
+    voir aixm5_surface_assessment.puml
+}
+
+NavigationArea "0..*" --> "0..1" SignificantPoint : centrePoint
+NavigationArea "1" *-- "0..*" NavigationAreaSector : sector
+NavigationArea "0..1" --> "0..1" StandardInstrumentDeparture : departure
+NavigationAreaSector "1" *-- "0..*" SectorDesign : sectorCriteria
+NavigationAreaSector "0..*" --> "0..1" CircleSector : sectorDefinition
+NavigationAreaRestriction "0..*" --> "0..*" Procedure : procedure
+NavigationAreaRestriction "0..*" --> "0..1" CircleSector : sectorDefinition
+NavigationAreaRestriction "0..*" --> "0..1" ObstacleAssessmentArea : designSurface
+DepartureLeg "0..*" --> "0..*" DepartureArrivalCondition : condition
+
+@enduml

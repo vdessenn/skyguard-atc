@@ -1,0 +1,139 @@
+@startuml aixm5_procedures
+title Vue Procédures SID/STAR - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/) :
+'   Class_Procedure.html, Class_ProcedureTransition.html, Class_ProcedureTransitionLeg.html,
+'   Class_StandardInstrumentDeparture.html, Class_StandardInstrumentArrival.html,
+'   Class_ProcedureAvailability.html, Class_LandingTakeoffAreaCollection.html,
+'   Class_TerminalSegmentPoint.html, Class_AngleIndication.html, Class_AngleUse.html,
+'   Class_DistanceIndication.html
+' Notes de modélisation :
+'  - Procedure est abstraite ; ses sous-classes sont InstrumentApproachProcedure (voir aixm5_approach.puml),
+'    StandardInstrumentArrival et StandardInstrumentDeparture.
+'  - SegmentPoint (parent de TerminalSegmentPoint) : page non consultée ; ses 4 attributs et 2 associations
+'    sont ceux listés comme « hérités » sur la page TerminalSegmentPoint.
+'  - ProcedureTransitionLeg et AngleUse sont des classes d'association (lien en pointillés).
+'  - Les cardinalités côté source ne figurent pas sur les pages : « 0..* » est une déduction, sauf mention contraire.
+'  - Attributs hérités de PropertiesWithSchedule (ProcedureAvailability) omis.
+' Omises (relations de Procedure vers) : GuidanceService, SafeAltitudeArea, AircraftCharacteristic, Note.
+
+abstract class Procedure <<planned>> << (F,#B3D9FF) >> {
+    name : TextNameType
+    instruction : TextInstructionType
+    communicationFailureInstruction : TextInstructionType
+    designCriteria : CodeDesignStandardType
+    codingStandard : CodeProcedureCodingStandardType
+    flightChecked : CodeYesNoType
+    RNAV : CodeYesNoType
+}
+
+class StandardInstrumentDeparture <<planned>> << (F,#B3D9FF) >> {
+    designator : TextSIDSTARDesignatorType
+    contingencyRoute : CodeYesNoType
+}
+
+class StandardInstrumentArrival <<planned>> << (F,#B3D9FF) >> {
+    designator : TextSIDSTARDesignatorType
+}
+
+class ProcedureTransition <<planned>> {
+    transitionId : CodeDesignatedPointDesignatorType
+    type : CodeProcedurePhaseType
+    instruction : TextInstructionType
+    vectorHeading : ValBearingType
+}
+
+class ProcedureTransitionLeg <<planned>> {
+    seqNumberARINC : NoSequenceType
+}
+
+class ProcedureAvailability <<out>> {
+    status : CodeProcedureAvailabilityType
+}
+
+class LandingTakeoffAreaCollection <<planned>>
+
+abstract class SegmentPoint <<planned>> {
+    voir aixm5_routes.puml
+}
+
+class TerminalSegmentPoint <<planned>> {
+    role : CodeProcedureFixRoleType
+    leadRadial : ValBearingType
+    leadDME : ValDistanceType
+    indicatorFACF : CodeYesNoType
+}
+
+class AngleIndication <<out>> << (F,#B3D9FF) >> {
+    angle : ValBearingType
+    angleType : CodeBearingType
+    indicationDirection : CodeDirectionReferenceType
+    trueAngle : ValBearingType
+    cardinalDirection : CodeCardinalDirectionType
+    minimumReceptionAltitude : ValDistanceVerticalType
+}
+
+class AngleUse <<out>> {
+    alongCourseGuidance : CodeYesNoType
+}
+
+class DistanceIndication <<out>> << (F,#B3D9FF) >> {
+    distance : ValDistanceType
+    minimumReceptionAltitude : ValDistanceVerticalType
+    type : CodeDistanceIndicationType
+}
+
+' Stubs
+class SegmentLeg <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_legs.puml
+}
+class InstrumentApproachProcedure <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_approach.puml
+}
+class AirportHeliport <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class RunwayDirection <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class TouchDownLiftOff <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class SignificantPoint <<used>> <<choice>> {
+    voir aixm5_routes.puml
+}
+class DesignatedPoint <<used>> << (F,#B3D9FF) >> {
+    voir aixm5_routes.puml
+}
+class PointReference <<out>> {
+    voir aixm5_routes.puml
+}
+
+Procedure <|-- StandardInstrumentDeparture
+Procedure <|-- StandardInstrumentArrival
+Procedure <|-- InstrumentApproachProcedure
+SegmentPoint <|-- TerminalSegmentPoint
+
+Procedure "0..*" --> "0..*" AirportHeliport : airportHeliport
+Procedure "0..*" --> "0..*" ProcedureTransition : flightTransition
+Procedure "0..*" --> "0..*" ProcedureAvailability : availability
+ProcedureTransition "0..*" --> "0..*" SegmentLeg : transitionLeg
+(ProcedureTransition, SegmentLeg) .. ProcedureTransitionLeg
+ProcedureTransition "0..*" --> "0..1" LandingTakeoffAreaCollection : departureRunwayTransition
+StandardInstrumentDeparture "0..*" --> "0..1" LandingTakeoffAreaCollection : takeoff
+StandardInstrumentArrival "0..*" --> "0..1" LandingTakeoffAreaCollection : arrival
+LandingTakeoffAreaCollection "0..*" --> "0..*" RunwayDirection : runway
+LandingTakeoffAreaCollection "0..*" --> "0..*" TouchDownLiftOff : TLOF
+
+SegmentPoint "0..*" --> "0..1" SignificantPoint : pointChoice
+SegmentPoint "0..*" --> "0..*" PointReference : facilityMakeup
+PointReference "0..*" --> "0..*" AngleIndication : facilityAngle
+(PointReference, AngleIndication) .. AngleUse
+PointReference "0..*" --> "0..*" DistanceIndication : facilityDistance
+AngleIndication "0..*" --> "0..1" SignificantPoint : pointChoice
+AngleIndication "0..*" --> "0..1" DesignatedPoint : fix
+DistanceIndication "0..*" --> "0..1" SignificantPoint : pointChoice
+DistanceIndication "0..*" --> "0..1" DesignatedPoint : fix
+
+@enduml

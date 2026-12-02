@@ -1,0 +1,101 @@
+@startuml aixm5_air_traffic_services
+' Sources (AIXM 5.1.1 UML HTML) : https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_<X>.html avec X =
+'   AirTrafficManagementService, GroundTrafficControlService, GuidanceService,
+'   ServiceOperationalStatus, RadioCommunicationOperationalStatus, PilotControlledLighting
+' Cardinalites d'attributs non publiees : omises. Cardinalites d'associations : tables "Navigable associations".
+' Associations heritees de Service (location, annotation, call-sign, groundCommunication) : voir aixm5_organisation.puml, non repetees.
+' Cardinalites cote source deduites (non publiees) : Service/RadioCommunicationChannel "1" -> statuts ; Procedure -> GuidanceService : Procedure -> GuidanceService 0..* (isBasedOn/guidanceFacility), lu sur la page de GuidanceService.
+' GuidanceService est un <<choice>> (lien de selection), pas une feature.
+' PilotControlledLighting : la page ne donne aucun heritage (pas de Service parent), donc non relie a Service.
+' Omises : LightActivation (cible de controlsIntensity, aucune vue), Note, ContactInformation, PropertiesWithSchedule (parent des statuts).
+title Vue Services de la circulation aerienne - AIXM 5.1.1
+
+!include aixm5_common.puml
+
+class AirTrafficManagementService <<planned>> << (F,#B3D9FF) >> {
+    type : CodeServiceATFMType
+    flightOperations : CodeFlightDestinationType
+}
+
+class GroundTrafficControlService <<planned>> << (F,#B3D9FF) >> {
+    type : CodeServiceGroundControlType
+}
+
+class ServiceOperationalStatus <<planned>> {
+    operationalStatus : CodeStatusServiceType
+}
+
+class RadioCommunicationOperationalStatus <<planned>> {
+    operationalStatus : CodeStatusServiceType
+}
+
+class GuidanceService <<out>> {
+    choix : navaid, radar ou specialNavigationSystem
+}
+
+class PilotControlledLighting <<out>> << (F,#B3D9FF) >> {
+    type : CodePilotControlledLightingType
+    duration : ValDurationType
+    intensitySteps : NoNumberType
+    standByIntensity : CodeIntensityStandByType
+    radioFrequency : ValFrequencyType
+    activationInstruction : TextInstructionType
+}
+
+' Stubs : definis dans d'autres vues
+class Service <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_organisation.puml
+}
+class TrafficSeparationService <<planned>> {
+    voir aixm5_organisation.puml
+}
+class RadioCommunicationChannel <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_organisation.puml
+}
+class AirportHeliport <<used>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class Airspace <<used>> << (F,#B3D9FF) >> {
+    voir aixm5_airspace.puml
+}
+class RoutePortion <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_routes.puml
+}
+class AerialRefuelling <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerial_refuelling.puml
+}
+class Navaid <<used>> << (F,#B3D9FF) >> {
+    voir aixm5_navaids.puml
+}
+class GroundLightSystem <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway_equipment.puml
+}
+class Procedure <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class RadarSystem <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_surveillance.puml
+}
+class SpecialNavigationSystem <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_navaids_special.puml
+}
+
+Service <|-- AirTrafficManagementService
+TrafficSeparationService <|-- GroundTrafficControlService
+
+AirTrafficManagementService "0..*" --> "0..*" AerialRefuelling : schedules (clientAerialRefuelling)
+AirTrafficManagementService "0..*" --> "0..*" Airspace : manages (clientAirspace)
+AirTrafficManagementService "0..*" --> "0..*" RoutePortion : manages (clientRoute)
+GroundTrafficControlService "0..*" --> "0..1" AirportHeliport : controls (clientAirport)
+
+Service "1" --> "0..*" ServiceOperationalStatus : isAvailableBy (availability)
+RadioCommunicationChannel "1" --> "0..*" RadioCommunicationOperationalStatus : isAvailableBy (availability)
+
+Procedure "0..*" --> "1" GuidanceService : isBasedOn (guidanceFacility)
+GuidanceService --> "0..1" Navaid : uses (navaid)
+GuidanceService --> "0..1" RadarSystem : uses (radar)
+GuidanceService --> "0..1" SpecialNavigationSystem : uses (specialNavigationSystem)
+
+PilotControlledLighting "0..*" --> "0..*" GroundLightSystem : activates (activatedGroundLighting)
+
+@enduml

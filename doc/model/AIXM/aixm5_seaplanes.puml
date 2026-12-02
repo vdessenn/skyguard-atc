@@ -1,0 +1,48 @@
+@startuml aixm5_seaplanes
+title Vue Hydravions - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/) :
+'   Class_SeaplaneLandingArea.html, Class_SeaplaneRampSite.html, Class_FloatingDockSite.html, Class_MarkingBuoy.html
+' Omises : hasAnnotations (Note). Aucun hydravion dans le périmètre de la simulation.
+
+class SeaplaneLandingArea <<out>> << (F,#B3D9FF) >> {
+}
+
+class SeaplaneRampSite <<out>> << (F,#B3D9FF) >> {
+}
+
+class FloatingDockSite <<out>> << (F,#B3D9FF) >> {
+}
+
+class MarkingBuoy <<out>> << (F,#B3D9FF) >> {
+    colour : CodeColourType
+    designator : CodeBuoyDesignatorType
+    type : CodeBuoyType
+}
+
+' Stubs : définis dans d'autres vues
+class ManoeuvringAreaAvailability <<out>> {
+    voir aixm5_apron_taxiway.puml
+}
+class ElevatedSurface <<out>> {
+    voir aixm5_obstacle.puml
+}
+class ElevatedCurve <<out>> {
+    voir aixm5_obstacle.puml
+}
+class ElevatedPoint <<out>> {
+    voir aixm5_obstacle.puml
+}
+
+SeaplaneLandingArea "0..*" --> "0..*" ManoeuvringAreaAvailability : availability
+SeaplaneLandingArea "0..*" --> "0..*" FloatingDockSite : dockSite
+SeaplaneLandingArea "0..*" --> "0..*" SeaplaneRampSite : rampSite
+SeaplaneLandingArea "0..*" --> "0..1" ElevatedSurface : extent
+FloatingDockSite "0..*" --> "0..1" ElevatedSurface : extent
+SeaplaneRampSite "0..*" --> "0..1" ElevatedSurface : extent
+SeaplaneRampSite "0..*" --> "0..1" ElevatedCurve : centreline
+MarkingBuoy "0..*" --> "0..1" SeaplaneLandingArea : theSeaplaneLandingArea
+MarkingBuoy "0..*" --> "0..1" ElevatedPoint : location
+
+@enduml

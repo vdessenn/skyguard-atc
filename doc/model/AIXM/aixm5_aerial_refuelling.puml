@@ -1,0 +1,92 @@
+@startuml aixm5_aerial_refuelling
+title Vue Ravitaillement en vol - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/) :
+'   AIXM/Class_AerialRefuelling.html, Class_AerialRefuellingAnchor.html, Class_AerialRefuellingPoint.html,
+'   Class_AerialRefuellingTrack.html, Class_AuthorityForAerialRefuelling.html
+' Notes :
+'  - AuthorityForAerialRefuelling est une classe d'association (AerialRefuelling - OrganisationAuthority) portant type : CodeAuthorityType.
+'  - AerialRefuellingPoint spécialise SegmentPoint (attributs hérités : reportingATC, flyOver, waypoint, radarGuidance).
+'  - Cardinalités : côté cible (page de la classe source). Côté source : non donné, supposé 0..*.
+' Omises : Note, PointReference, RadioFrequencyArea, RouteAvailability (associations non représentées).
+
+class AerialRefuelling <<out>> << (F,#B3D9FF) >> {
+    designatorPrefix : CodeAerialRefuellingPrefixType
+    designatorNumber : NoNumberType
+    designatorSuffix : TextDesignatorType
+    designatorDirection : CodeCardinalDirectionType
+    name : TextNameType
+    type : CodeAerialRefuellingType
+    radarBeaconSetting : NoNumberType
+    xbandRadarSetting : NoNumberType
+    tankerChannel : CodeTACANChannelType
+    receiverChannel : CodeTACANChannelType
+    helicopterRoute : CodeYesNoType
+    specialRefuelling : CodeYesNoType
+    bidirectionalUse : CodeYesNoType
+    reverseDirectionTurn : CodeDirectionTurnType
+}
+
+class AerialRefuellingAnchor <<out>> {
+    outboundCourse : ValBearingType
+    outboundCourseType : CodeCourseType
+    inboundCourse : ValBearingType
+    turnDirection : CodeDirectionTurnType
+    speedLimit : ValSpeedType
+    legSeparation : ValDistanceType
+    legLength : ValDistanceType
+    refuellingBaseLevel : ValDistanceVerticalType
+    refuellingBaseLevelReference : CodeVerticalReferenceType
+}
+
+class AerialRefuellingTrack <<out>>
+
+class AerialRefuellingPoint <<out>> {
+    sequence : NoSequenceType
+    usageType : CodeAerialRefuellingPointType
+    reportingATC : CodeATCReportingType
+    flyOver : CodeYesNoType
+    waypoint : CodeYesNoType
+    radarGuidance : CodeYesNoType
+}
+
+class AuthorityForAerialRefuelling <<out>> {
+    type : CodeAuthorityType
+}
+
+abstract class SegmentPoint <<planned>> {
+    voir aixm5_routes.puml
+}
+
+class SignificantPoint <<used>> <<choice>> {
+    voir aixm5_routes.puml
+}
+
+class OrganisationAuthority <<out>> {
+    voir aixm5_organisation.puml
+}
+
+class Airspace <<used>> << (F,#B3D9FF) >> {
+    voir aixm5_airspace.puml
+}
+
+class AirspaceLayer <<planned>> {
+    voir aixm5_airspace.puml
+}
+
+SegmentPoint <|-- AerialRefuellingPoint
+
+AerialRefuelling "0..*" --> "0..1" AerialRefuelling : oppositeTrack
+AerialRefuelling "0..*" --> "0..*" AerialRefuellingTrack : track
+AerialRefuelling "0..*" --> "0..*" AerialRefuellingAnchor : anchor
+AerialRefuelling "0..*" --> "0..*" OrganisationAuthority : managingOrganisation
+(AerialRefuelling, OrganisationAuthority) .. AuthorityForAerialRefuelling
+AerialRefuelling "0..*" --> "0..*" Airspace : protectingAirspace
+AerialRefuellingAnchor "0..*" --> "0..*" AerialRefuellingPoint : point
+AerialRefuellingTrack "0..*" --> "0..*" AerialRefuellingPoint : point
+AerialRefuellingAnchor "0..*" --> "0..*" AirspaceLayer : verticalExtent
+AerialRefuellingTrack "0..*" --> "0..*" AirspaceLayer : verticalExtent
+AerialRefuellingPoint "0..*" --> "0..1" SignificantPoint : pointChoice
+
+@enduml

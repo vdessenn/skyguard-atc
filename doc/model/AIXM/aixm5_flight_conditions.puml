@@ -1,0 +1,117 @@
+@startuml aixm5_flight_conditions
+' Sources (AIXM 5.1.1 UML HTML) :
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_FlightConditionCombination.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_FlightConditionElement.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_FlightConditionElementChoice.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_FlightConditionCircumstance.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_DirectFlight.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_DirectFlightClass.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_DirectFlightSegment.html
+' Les cardinalites d'attributs ne sont pas publiees : omises. Cardinalites d'associations : tables "Navigable associations".
+' Cote source des associations : non publie, non indique.
+' Omises : Note (hasAnnotations 0..* sur chaque classe, voir aixm5_shared.puml) ;
+'   heritage de FlightConditionCombination depuis PropertiesWithSchedule (appliesSpecialDatesOf -> OrganisationAuthority 0..*,
+'   isComposedOf -> Timesheet 0..*) : seul le lien Timesheet est montre.
+title Vue Restrictions de vol (conditions) - AIXM 5.1.1
+
+!include aixm5_common.puml
+
+class FlightConditionCombination <<out>> {
+    logicalOperator : CodeFlowConditionOperationType
+}
+
+class FlightConditionElement <<out>> {
+    index : NoSequenceType
+}
+
+class FlightConditionElementChoice <<out>> <<choice>> {
+}
+
+class FlightConditionCircumstance <<out>> {
+    referenceLocation : CodeYesNoType
+    relationWithLocation : CodeLocationQualifierType
+}
+
+class DirectFlight <<out>> {
+}
+
+class DirectFlightClass <<out>> {
+    exceedLength : ValDistanceType
+}
+
+class DirectFlightSegment <<out>> {
+}
+
+class FlightRestriction <<out>> {
+    voir aixm5_flight_restrictions.puml
+}
+class FlightRestrictionLevel <<out>> {
+    voir aixm5_flight_restrictions.puml
+}
+class Timesheet <<out>> {
+    voir aixm5_time.puml
+}
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+}
+class Airspace <<out>> {
+    voir aixm5_airspace.puml
+}
+class AirspaceBorderCrossing <<out>> {
+    voir aixm5_airspace.puml
+}
+class AerialRefuelling <<out>> {
+    voir aixm5_airspace.puml
+}
+class SignificantPoint <<out>> {
+    voir aixm5_routes.puml
+}
+class RoutePortion <<out>> {
+    voir aixm5_routes.puml
+}
+class OrganisationAuthority <<out>> {
+    voir aixm5_organisation.puml
+}
+class StandardInstrumentDeparture <<out>> {
+    voir aixm5_procedures.puml
+}
+class StandardInstrumentArrival <<out>> {
+    voir aixm5_procedures.puml
+}
+class Meteorology <<out>> {
+    voir aixm5_shared.puml
+}
+class FlightCharacteristic <<out>> {
+    voir aixm5_shared.puml
+}
+class AircraftCharacteristic <<planned>> {
+    voir aixm5_shared.puml
+}
+
+DirectFlight <|-- DirectFlightClass
+DirectFlight <|-- DirectFlightSegment
+
+FlightRestriction --> "0..1" FlightConditionCombination : flight
+FlightConditionCombination --> "0..*" FlightConditionElement : element
+FlightConditionCombination --> "0..*" Timesheet : timeInterval
+FlightConditionElement --> "0..1" FlightConditionCircumstance : operationalCondition
+FlightConditionElement --> "0..1" FlightConditionElementChoice : flightCondition
+FlightConditionElement --> "0..*" FlightRestrictionLevel : flightLevel
+
+FlightConditionElementChoice --> "0..1" FlightConditionCombination : operand
+FlightConditionElementChoice --> "0..1" DirectFlight : directFlightCondition
+FlightConditionElementChoice --> "0..1" AerialRefuelling : aerialRefuellingCondition
+FlightConditionElementChoice --> "0..1" AirportHeliport : airportHeliportCondition
+FlightConditionElementChoice --> "0..1" Airspace : airspaceCondition
+FlightConditionElementChoice --> "0..1" SignificantPoint : significantPointCondition
+FlightConditionElementChoice --> "0..1" OrganisationAuthority : organisationCondition
+FlightConditionElementChoice --> "0..1" StandardInstrumentArrival : standardInstrumentArrivalCondition
+FlightConditionElementChoice --> "0..1" StandardInstrumentDeparture : standardInstrumentDepartureCondition
+FlightConditionElementChoice --> "0..1" RoutePortion : routePortionCondition
+FlightConditionElementChoice --> "0..1" AirspaceBorderCrossing : borderCrossingCondition
+FlightConditionElementChoice --> "0..1" Meteorology : weather
+FlightConditionElementChoice --> "0..1" FlightCharacteristic : flight
+FlightConditionElementChoice --> "0..1" AircraftCharacteristic : aircraft
+DirectFlightSegment --> "0..1" SignificantPoint : start
+DirectFlightSegment --> "0..1" SignificantPoint : end
+@enduml

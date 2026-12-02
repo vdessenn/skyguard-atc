@@ -1,4 +1,127 @@
-# Résumé du Manuel AIXM 4.5
+# Résumé AIXM 5.1.1 et correspondance avec les données SIA (4.5)
+
+Ce document résume le modèle **AIXM 5.1.1**, qui est la cible de la modélisation du projet, et le relie aux données réellement disponibles : le snapshot SIA-France est livré en **AIXM 4.5** (voir l'annexe A). Le parseur Go (`backend/internal/infrastructure/persistence/aixm/`) lit toujours le 4.5 ; aucun convertisseur 4.5 vers 5.1.1 n'existe encore.
+
+Sources primaires :
+- Documentation HTML du modèle UML : <https://aixm.aero/sites/default/files/imce/AIXM511HTML/index.html>
+- Schéma du message de base : <https://www.aixm.aero/schema/5.1.1/message/AIXM_BasicMessage.xsd>
+- Concept de temporalité : <https://aixm.aero/sites/default/files/imce/AIXM511/aixm_temporality_1.1.pdf>
+
+## 1. Ce qui change entre 4.5 et 5.1.1
+
+| Aspect | AIXM 4.5 (données SIA) | AIXM 5.1.1 (cible) |
+|---|---|---|
+| Racine du fichier | `<AIXM-Snapshot>` (origine, version, dates en attributs) | `message:AIXMBasicMessage`, qui contient des `message:hasMember` (un membre par feature) |
+| Identité d'une entité | Clé composite `XxxUid` (`mid` + champs métier, par exemple `codeId`) | `gml:identifier` (UUID) |
+| Temporalité | Portée par le **message** (Snapshot ou Update) | Portée par la **feature** : un identifiant + 1..* `TimeSlice` |
+| Versionnement | Aucun dans la donnée | `interpretation` du TimeSlice : `BASELINE`, `TEMPDELTA`, `PERMDELTA`, `SNAPSHOT`, avec `sequenceNumber` et `correctionNumber` |
+| Noms | Abréviations de 3 lettres (`Ahp`, `Rwy`…) | Noms complets (`AirportHeliport`, `Runway`…) |
+| Géométrie | `geoLat` / `geoLong` en texte DMS | Types GML (`Point`, `Curve`, `Surface`) et `ElevatedPoint` |
+| Horaires | Éléments `Xtt` embarqués dans chaque entité (`Ftt`, `Vtt`, `Rdt`…) | `Timesheet`, porté par `PropertiesWithSchedule` |
+
+Le concept de temporalité décrit `SNAPSHOT` comme la fusion de la `BASELINE` valide à un instant donné avec toutes les `TEMPDELTA` en vigueur à cet instant. Dans le modèle, seule la feature porte la temporalité : c'est la propriété qui n'existait pas dans le message 4.x.
+
+## 2. Le modèle AIXM 5.1.1 en chiffres
+
+La documentation officielle recense **273 classes** (features et objets) réparties en 46 paquets UML, et 597 types de données (codes, valeurs, énumérations). Les 273 classes figurent dans les vues du projet. Quand une feature est une `<<feature>>` du modèle, elle hérite de `AIXMFeature` ; les autres sont des objets sans identité propre.
+
+## 3. Vues UML du projet (dossier `doc/model/AIXM/`)
+
+Chaque vue est un `.puml` avec son `.png` à côté. Le socle commun (style, légende, conventions) est dans `aixm5_common.puml`. Le code couleur indique l'usage pour la simulation : vert = utilisé aujourd'hui, jaune = prévu, gris = hors périmètre.
+
+| Domaine | Vues |
+|---|---|
+| Vue d'ensemble et mapping | `aixm5_overview`, `aixm5_mapping` (AIXM 5.1.1 vers types de simulation) |
+| Aérodrome | `aixm5_aerodrome`, `aixm5_airport_areas`, `aixm5_apron_taxiway` |
+| Piste | `aixm5_runway`, `aixm5_runway_equipment`, `aixm5_contamination`, `aixm5_markings`, `aixm5_lighting`, `aixm5_seaplanes` |
+| Espace aérien et routes | `aixm5_airspace`, `aixm5_routes`, `aixm5_extensions`, `aixm5_flight_restrictions`, `aixm5_flight_conditions` |
+| Radionavigation | `aixm5_navaids`, `aixm5_navaids_special`, `aixm5_surveillance` |
+| Procédures | `aixm5_procedures`, `aixm5_legs`, `aixm5_leg_references`, `aixm5_navigation_area`, `aixm5_approach`, `aixm5_minima_areas`, `aixm5_holding`, `aixm5_surface_assessment`, `aixm5_aerial_refuelling` |
+| Organisations et services | `aixm5_organisation`, `aixm5_air_traffic_services`, `aixm5_ground_services` |
+| Transverse | `aixm5_obstacle`, `aixm5_time`, `aixm5_shared` |
+
+Limites connues de ces vues :
+- Les pages de la documentation ne donnent pas la cardinalité des attributs : elle n'est donc pas représentée. Pour les associations, seule la cardinalité du côté cible est lue sur les pages ; le côté source est parfois déduit de la lecture inverse (signalé en en-tête des fichiers).
+- L'association `hasAnnotations` (vers `Note`), présente sur presque toutes les classes, n'est pas tracée.
+- Plusieurs associations sont omises pour la lisibilité ; la liste est en commentaire d'en-tête de chaque fichier.
+- Les segments GML (`GeodesicString`, `CircleByCenterPoint`, `ArcByCenterPoint`) ne sont pas documentés dans le HTML : ils sont représentés par des classes génériques.
+
+## 4. Ce que le moteur utilise aujourd'hui
+
+Sur les ~66 balises racines du snapshot 4.5, la simulation n'en consomme que 4 (`backend/internal/engine/setup.go`) :
+
+| Balise 4.5 | Usage | Équivalent AIXM 5.1.1 |
+|---|---|---|
+| `Ahp` | Waypoint (code OACI + coordonnées) | `AirportHeliport` |
+| `Vor` | Waypoint | `Navaid` + `VOR` |
+| `Dpn` | Waypoint | `DesignatedPoint` |
+| `Abd` + `Avx` | Secteur 2D (polygone) | `Airspace` + `AirspaceVolume` + `AirspaceGeometryComponent` |
+
+Les routes de vol viennent d'un JSON séparé (données ADS-B), pas des `Rte` / `Rsg`.
+
+## 5. Correspondance indicative des balises 4.5 vers AIXM 5.1.1
+
+**Indicative, non officielle** : établie par rapprochement des noms et de la sémantique, sans table de correspondance publiée. À valider contre les deux spécifications avant d'écrire un convertisseur. Les nombres sont les occurrences du snapshot `AIXM4.5_all_FR_OM_2025-11-27.xml`.
+
+| Balise 4.5 (occurrences) | Équivalent 5.1.1 | Vue |
+|---|---|---|
+| `Ahp` (877) | `AirportHeliport` | aerodrome |
+| `Aha` (977), `Uas` (10) | `ContactInformation`, `PostalAddress` | shared |
+| `Aho` (119) | Lien obstacle ↔ aérodrome : il n'existe pas en 5.1.1 | obstacle |
+| `Agl` (79) | `AeronauticalGroundLight` | lighting |
+| `Ahs` (2429) | `AirportGroundService` | aerodrome |
+| `Ahu` (536) | `AirportHeliportUsage`, `UsageCondition` | aerodrome |
+| `Apn` (51) | `Apron`, `ApronElement` | aerodrome |
+| `Gsd` (1588) | `AircraftStand` | aerodrome |
+| `Nsc` (1561) | `TaxiHoldingPosition`, `NavigationSystemCheckpoint` (`CheckpointVOR`, `CheckpointINS`) ou `AircraftStand`, selon `codeType` | apron_taxiway, navaids_special |
+| `Pfy` (881) | `PassengerService` | ground_services |
+| `Twy` (289) | `Taxiway`, `TaxiwayElement` | aerodrome |
+| `Swy` (65) | `RunwayElement` | runway |
+| `Rwy` (778) | `Runway` | runway |
+| `Rdn` (1551) | `RunwayDirection` | runway |
+| `Rcp` (2070) | `RunwayCentrelinePoint` | runway |
+| `Rdd` (6969) | `RunwayDeclaredDistance`, `RunwayDeclaredDistanceValue` | runway |
+| `Rda` (161) | `ApproachLightingSystem` | runway |
+| `Rls` (1558) | `RunwayDirectionLightSystem` | runway |
+| `Rpa` (268) | `RunwayProtectArea` | runway_equipment |
+| `Tla` (232) | `TouchDownLiftOff` | runway |
+| `Fto` (275) | `Runway` avec `type = FATO` (pas de classe `FATO` en 5.1.1) | runway |
+| `Ase` (5024) | `Airspace` | airspace |
+| `Abd` (4422), `Avx` | Géométrie de `AirspaceVolume` (`Surface`) | airspace |
+| `Adg` (585) | `AirspaceGeometryComponent` (opération d'agrégation) | airspace |
+| `Gbr` (40) | `GeoBorder` | extensions |
+| `Sae` (812) | Association `Service` → `Airspace` | airspace, organisation |
+| `Dpn` (4270) | `DesignatedPoint` | routes |
+| `Spa` (755) | `SignificantPointInAirspace` | extensions |
+| `Vor` (96) | `Navaid` + `VOR` | navaids |
+| `Ndb` (96) | `NDB` | navaids |
+| `Dme` (190) | `DME` | navaids |
+| `Tcn` (19) | `TACAN` | navaids |
+| `Ils` (100), `Ilz`, `Igp` | `Navaid` + `Localizer` + `Glidepath` | navaids |
+| `Mkr` (23) | `MarkerBeacon` | navaids |
+| `Rte` (429) | `Route` | routes |
+| `Rsg` (1494) | `RouteSegment` | routes |
+| `Rsu` (2344) | `RouteAvailability` | routes |
+| `Plb` (2), `Plc` (4), `Pll` | `StandardLevelTable`, `StandardLevelColumn`, `StandardLevel` | shared |
+| `Org` (31) | `OrganisationAuthority` | organisation |
+| `Uni` (400) | `Unit` | organisation |
+| `Ser` (891), `Sah` (808) | `Service` et ses spécialisations (`AirTrafficControlService`, `InformationService`…) | organisation |
+| `Fqy` (1730), `Cdl` | `RadioCommunicationChannel`, `CallsignDetail` | organisation |
+| `Obs` (13733) | `VerticalStructure` | obstacle |
+| `Spd` (46) | `SpecialDate` | time |
+| `Att`, `Timsh`, `Aht`, `Ast`, `Ftt`, `Vtt`, `Rdt`… | `Timesheet` | time |
+
+## 6. Lacunes de cette correspondance
+
+- Le snapshot 4.5 ne contient aucune donnée pour de nombreuses classes 5.1.1 : procédures SID/STAR et d'approche, attentes, surveillance, restrictions de vol, contamination, balisage. Ces vues décrivent donc un modèle disponible, pas des données disponibles.
+- Une conversion exigerait de générer des UUID stables, de reconstruire les références (`xlink:href`) à partir des clés `Uid`, et de transformer les `Xtt` en `Timesheet`.
+- La source de données 5.1.1 n'est pas tranchée : convertisseur depuis le 4.5, ou fournisseur natif 5.1.1.
+
+---
+
+# Annexe A : Résumé du manuel AIXM 4.5 (données sources SIA-France)
+
+Cette annexe décrit les données **actuellement chargées** par le projet. Elle reste valable tant que le parseur lit le snapshot 4.5.
 
 ## Structure des fichiers XML AIXM 4.5
 Les fichiers AIXM 4.5 sont structurés en utilisant le format XML (eXtensible Markup Language). Ils contiennent des éléments et des attributs spécifiques définis par le schéma AIXM 4.5 pour représenter diverses entités aéronautiques telles que les aérodromes, les espaces aériens, les points de navigation, etc.

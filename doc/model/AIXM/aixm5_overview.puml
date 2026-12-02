@@ -1,27 +1,10 @@
 @startuml aixm5_overview
-title Vue d'ensemble - AIXM 5.1.1 : domaines modélisés et usage pour la simulation
-allowmixing
+title Vue d'ensemble - AIXM 5.1.1 : 32 vues et usage pour la simulation
 !include aixm5_common.puml
+allowmixing
+' Chaque rectangle = un fichier aixm5_*.puml. Couleur = usage dominant de la vue pour la simulation.
+' Les flèches ne montrent que les liens structurants entre domaines (pas tous les renvois).
 ' Remplace aixm_model.puml et aixm_model_snapshot.puml (inventaires 4.5 sans relations).
-' Chaque rectangle = un fichier aixm5_*.puml. Les flèches = références entre features.
-' Couleurs : vert = utilisé, jaune = prévu, gris = hors périmètre (voir aixm5_common.puml).
-' Une classe est colorée selon son usage ; un domaine mélange souvent plusieurs usages,
-' le détail est dans chaque vue.
-
-abstract class AIXMFeature {
-    gml:identifier : UUID
-    timeSlice : TimeSlice [1..*]
-}
-
-class TimeSlice {
-    interpretation : BASELINE | TEMPDELTA | PERMDELTA | SNAPSHOT
-    sequenceNumber : int
-    correctionNumber : int
-    validTime : TimePeriod
-    featureLifetime : TimePeriod
-}
-
-AIXMFeature "1" *-- "1..*" TimeSlice
 
 skinparam rectangle {
     BackgroundColor<<used>> #D5E8D4
@@ -32,28 +15,111 @@ skinparam rectangle {
     BorderColor<<out>> #999999
 }
 
-rectangle "aixm5_aerodrome\nAirportHeliport, Taxiway, Apron,\nAircraftStand" <<used>> as AERO
-rectangle "aixm5_runway\nRunway, RunwayDirection,\nRunwayCentrelinePoint,\nRunwayDeclaredDistance" <<planned>> as RWY
-rectangle "aixm5_airspace\nAirspace, AirspaceVolume,\nAirspaceGeometryComponent" <<used>> as ASP
-rectangle "aixm5_navaids\nNavaid, VOR, NDB,\nLocalizer, Glidepath" <<used>> as NAV
-rectangle "aixm5_routes\nDesignatedPoint, Route,\nRouteSegment, SignificantPoint" <<used>> as RTE
-rectangle "aixm5_organisation\nUnit, Service,\nRadioCommunicationChannel" <<planned>> as ORG
-rectangle "aixm5_obstacle\nVerticalStructure" <<planned>> as OBS
-rectangle "aixm5_time\nTimesheet, SpecialDate" <<planned>> as TIME
+package "Socle" {
+    abstract class AIXMFeature {
+        gml:identifier : UUID
+        timeSlice : TimeSlice [1..*]
+    }
+    class TimeSlice {
+        interpretation : BASELINE | TEMPDELTA | PERMDELTA | SNAPSHOT
+        sequenceNumber : int
+        correctionNumber : int
+        validTime : TimePeriod
+        featureLifetime : TimePeriod
+    }
+    AIXMFeature "1" *-- "1..*" TimeSlice
+}
 
-AERO --> RWY : 0..* Runway
-NAV --> RWY : équipement ILS\n(isInstalledAt)
-NAV --> AERO : usedForHomingAt
-RTE --> NAV : extrémité de segment\n(via SignificantPoint)
-ORG --> ASP : Service → Airspace\n(controls, concerns)
-ORG --> AERO : Unit isLocatedAt
-ASP --> TIME : activation (Timesheet)
-OBS ..> TIME : PropertiesWithSchedule
+package "Aérodrome" {
+    rectangle "aerodrome\nAirportHeliport, Taxiway, Apron" <<used>> as aerodrome
+    rectangle "airport_areas\nzones, altimétrie, travaux" <<planned>> as airport_areas
+    rectangle "apron_taxiway\nlignes de guidage, points d'attente" <<planned>> as apron_taxiway
+}
 
-note bottom
-  Les features (pastille F dans chaque vue) héritent de AIXMFeature :
-  gml:identifier + 1..* TimeSlice (BASELINE / TEMPDELTA / PERMDELTA / SNAPSHOT).
+package "Piste" {
+    rectangle "runway\nRunway, RunwayDirection" <<planned>> as runway
+    rectangle "runway_equipment\nRVR, aires de protection" <<planned>> as runway_equipment
+    rectangle "contamination\nétat de surface" <<planned>> as contamination
+    rectangle "markings" <<out>> as markings
+    rectangle "lighting" <<out>> as lighting
+    rectangle "seaplanes" <<out>> as seaplanes
+}
+
+package "Espace aérien et routes" {
+    rectangle "airspace\nAirspace, AirspaceVolume" <<used>> as airspace
+    rectangle "routes\nRoute, DesignatedPoint" <<used>> as routes
+    rectangle "extensions\nGeoBorder, ChangeOverPoint" <<planned>> as extensions
+    rectangle "flight_restrictions\nrestrictions de route" <<planned>> as flight_restrictions
+    rectangle "flight_conditions" <<out>> as flight_conditions
+}
+
+package "Radionavigation" {
+    rectangle "navaids\nNavaid, VOR, NDB, ILS" <<used>> as navaids
+    rectangle "navaids_special" <<out>> as navaids_special
+    rectangle "surveillance\nradars" <<planned>> as surveillance
+}
+
+package "Procédures" {
+    rectangle "procedures\nSID, STAR, transitions" <<planned>> as procedures
+    rectangle "legs" <<planned>> as legs
+    rectangle "leg_references" <<planned>> as leg_references
+    rectangle "navigation_area" <<planned>> as navigation_area
+    rectangle "approach\napproche aux instruments" <<planned>> as approach
+    rectangle "minima_areas" <<out>> as minima_areas
+    rectangle "holding\nattentes" <<planned>> as holding
+    rectangle "surface_assessment\nobstacles et évaluation" <<planned>> as surface_assessment
+    rectangle "aerial_refuelling" <<out>> as aerial_refuelling
+}
+
+package "Organisations et services" {
+    rectangle "organisation\nUnit, Service, fréquences" <<planned>> as organisation
+    rectangle "air_traffic_services" <<planned>> as air_traffic_services
+    rectangle "ground_services" <<out>> as ground_services
+}
+
+package "Transverse" {
+    rectangle "obstacle\nVerticalStructure" <<planned>> as obstacle
+    rectangle "time\nTimesheet, SpecialDate" <<planned>> as time
+    rectangle "shared\nadresses, notes, niveaux standards" <<planned>> as shared
+}
+
+aerodrome --> runway : 0..* Runway
+aerodrome --> airport_areas
+aerodrome --> apron_taxiway
+runway --> runway_equipment
+runway --> contamination
+runway --> markings
+runway --> lighting
+aerodrome --> seaplanes
+
+navaids --> runway : équipement ILS
+navaids --> navaids_special
+routes --> navaids : extrémité de segment
+routes --> extensions
+routes --> flight_restrictions
+flight_restrictions --> flight_conditions
+airspace --> time : activation
+
+procedures --> legs
+legs --> leg_references
+procedures --> navigation_area
+procedures --> approach
+approach --> minima_areas
+leg_references --> holding
+surface_assessment --> obstacle
+procedures --> routes : points de segment
+procedures --> aerodrome
+
+organisation --> airspace : Service → Airspace
+organisation --> aerodrome : Unit isLocatedAt
+organisation --> air_traffic_services
+organisation --> ground_services
+surveillance --> organisation
+
+legend bottom
+  Pastille F dans chaque vue = feature AIXM (héritent de AIXMFeature).
   Pas de Uid, pas de mid : l'identité est un UUID, le versionnement passe par les TimeSlice.
-end note
+  Mapping vers le modèle de simulation : voir aixm5_mapping.puml.
+endlegend
 
 @enduml

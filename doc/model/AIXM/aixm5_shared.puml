@@ -1,0 +1,133 @@
+@startuml aixm5_shared
+' Sources (AIXM 5.1.1 UML HTML), pages Class_<X>.html sous https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/ :
+'   ContactInformation, OnlineContact, PostalAddress, TelephoneContact, Note, LinguisticNote, AircraftCharacteristic,
+'   FlightCharacteristic, StandardLevel, StandardLevelColumn, StandardLevelSector, StandardLevelTable, Meteorology,
+'   RulesProcedures, Point
+' Les cardinalites d'attributs ne sont pas publiees : omises. Cardinalites d'associations : tables "Navigable associations".
+' Cote source des associations : non publie, non indique.
+' Omises : association hasAnnotations (0..* vers Note) presente sur presque toutes les classes ;
+'   heritage de OnlineContact / PostalAddress / TelephoneContact depuis PropertiesWithSchedule (isComposedOf -> Timesheet 0..*,
+'   appliesSpecialDatesOf -> OrganisationAuthority 0..*) ; Point herite de GM_Point (norme ISO 19107, non detaille) ;
+'   associations entrantes vers ContactInformation (AirportHeliport, Unit, OrganisationAuthority, Service, FlightRestrictionRoute...)
+'   et vers AircraftCharacteristic/FlightCharacteristic/Meteorology (conditions de vol, voir aixm5_flight_conditions.puml).
+title Vue Types partages (contacts, notes, niveaux, regles) - AIXM 5.1.1
+
+!include aixm5_common.puml
+
+class ContactInformation <<out>> {
+    name : TextNameType
+    title : TextNameType
+}
+class OnlineContact <<out>> {
+    network : CodeTelecomNetworkType
+    linkage : TextAddressType
+    protocol : TextNameType
+    eMail : TextAddressType
+}
+class PostalAddress <<out>> {
+    deliveryPoint : TextAddressType
+    city : TextNameType
+    administrativeArea : TextNameType
+    postalCode : TextNameType
+    country : TextNameType
+}
+class TelephoneContact <<out>> {
+    voice : TextPhoneType
+    facsimile : TextPhoneType
+}
+
+class Note <<out>> {
+    propertyName : TextPropertyNameType
+    purpose : CodeNotePurposeType
+}
+class LinguisticNote <<out>> {
+    note : TextNoteType
+}
+
+class AircraftCharacteristic <<planned>> {
+    type : CodeAircraftType
+    engine : CodeAircraftEngineType
+    numberEngine : CodeAircraftEngineNumberType
+    typeAircraftICAO : CodeAircraftICAOType
+    aircraftLandingCategory : CodeAircraftCategoryType
+    wingSpan : ValDistanceType
+    wingSpanInterpretation : CodeValueInterpretationType
+    classWingSpan : CodeAircraftWingspanClassType
+    weight : ValWeightType
+    weightInterpretation : CodeValueInterpretationType
+    passengers : NoNumberType
+    passengersInterpretation : CodeValueInterpretationType
+    speed : ValSpeedType
+    speedInterpretation : CodeValueInterpretationType
+    wakeTurbulence : CodeWakeTurbulenceType
+    navigationEquipment : CodeNavigationEquipmentType
+    navigationSpecification : CodeNavigationSpecificationType
+    verticalSeparationCapability : CodeRVSMType
+    antiCollisionAndSeparationEquipment : CodeEquipmentAntiCollisionType
+    communicationEquipment : CodeCommunicationModeType
+    surveillanceEquipment : CodeTransponderType
+}
+class FlightCharacteristic <<out>> {
+    type : CodeFlightType
+    rule : CodeFlightRuleType
+    status : CodeFlightStatusType
+    military : CodeMilitaryStatusType
+    origin : CodeFlightOriginType
+    purpose : CodeFlightPurposeType
+}
+
+class StandardLevelTable <<planned>> << (F,#B3D9FF) >> {
+    name : CodeLevelTableDesignatorType
+    standardICAO : CodeYesNoType
+}
+class StandardLevelColumn <<planned>> << (F,#B3D9FF) >> {
+    separation : CodeRVSMType
+    series : CodeLevelSeriesType
+    unitOfMeasurement : CodeDistanceVerticalUomType
+}
+class StandardLevel <<planned>> {
+    verticalDistance : ValDistanceVerticalType
+}
+class StandardLevelSector <<out>> << (F,#B3D9FF) >> {
+    flightRule : CodeFlightRuleType
+    fromTrack : ValBearingType
+    toTrack : ValBearingType
+    angleType : CodeNorthReferenceType
+}
+
+class Meteorology <<out>> {
+    flightConditions : CodeMeteoConditionsType
+    visibility : ValDistanceType
+    visibilityInterpretation : CodeValueInterpretationType
+    runwayVisualRange : ValDistanceType
+    runwayVisualRangeInterpretation : CodeValueInterpretationType
+}
+class RulesProcedures <<out>> << (F,#B3D9FF) >> {
+    category : CodeRuleProcedureType
+    title : CodeRuleProcedureTitleType
+    content : XHTMLType
+}
+class Point <<out>> {
+    horizontalAccuracy : ValDistanceType
+}
+
+class Airspace <<out>> {
+    voir aixm5_airspace.puml
+}
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+}
+
+ContactInformation --> "0..*" OnlineContact : networkNode
+ContactInformation --> "0..*" PostalAddress : address
+ContactInformation --> "0..*" TelephoneContact : phoneFax
+Note --> "0..*" LinguisticNote : translatedNote
+
+StandardLevelTable "0..1" <-- StandardLevelColumn : levelTable
+StandardLevelColumn --> "0..*" StandardLevel : level
+StandardLevelSector --> "0..1" StandardLevelColumn : applicableLevelColumn
+StandardLevelSector --> "0..*" Airspace : applicableAirspace
+
+RulesProcedures --> "0..*" AirportHeliport : affectedLocation
+RulesProcedures --> "0..*" Airspace : affectedArea
+@enduml

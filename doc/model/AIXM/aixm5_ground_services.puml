@@ -1,0 +1,95 @@
+@startuml aixm5_ground_services
+' Sources (AIXM 5.1.1 UML HTML) : https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_<X>.html avec X =
+'   AircraftGroundService, AirportClearanceService, AirportSuppliesService, FireFightingService,
+'   SearchRescueService, PassengerService, Fuel, Oil, Nitrogen, Oxygen
+' Cardinalites d'attributs non publiees : omises. Cardinalites d'associations : tables "Navigable associations".
+' Associations heritees de Service (location, annotation, serviceProvider, call-sign, radioCommunication, availability,
+' groundCommunication) : voir aixm5_organisation.puml, non repetees. Annotation (0..* Note) des Fuel/Oil/Nitrogen/Oxygen omise.
+' Omises : Note, ContactInformation, ElevatedPoint, CallsignDetail.
+title Vue Services au sol - AIXM 5.1.1
+
+!include aixm5_common.puml
+
+class AircraftGroundService <<out>> << (F,#B3D9FF) >> {
+    type : CodeAircraftGroundServiceType
+    flightOperations : CodeFlightDestinationType
+}
+class AirportClearanceService <<out>> << (F,#B3D9FF) >> {
+    snowPlan : TextInstructionType
+    flightOperations : CodeFlightDestinationType
+}
+class AirportSuppliesService <<out>> << (F,#B3D9FF) >> {
+    flightOperations : CodeFlightDestinationType
+}
+class FireFightingService <<out>> << (F,#B3D9FF) >> {
+    category : CodeFireFightingType
+    standard : CodeAviationStandardsType
+    flightOperations : CodeFlightDestinationType
+}
+class SearchRescueService <<out>> << (F,#B3D9FF) >> {
+    type : CodeServiceSARType
+    flightOperations : CodeFlightDestinationType
+}
+class PassengerService <<out>> << (F,#B3D9FF) >> {
+    type : CodePassengerServiceType
+    flightOperations : CodeFlightDestinationType
+}
+class Fuel <<out>> {
+    category : CodeFuelType
+}
+class Oil <<out>> {
+    category : CodeOilType
+}
+class Nitrogen <<out>> {
+    type : CodeNitrogenType
+}
+class Oxygen <<out>> {
+    type : CodeOxygenType
+}
+
+' Stubs : definis dans d'autres vues
+class Service <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_organisation.puml
+}
+class AirportGroundService <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class AirportHeliport <<used>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class ApronElement <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class VerticalStructure <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_obstacle.puml
+}
+class Airspace <<used>> << (F,#B3D9FF) >> {
+    voir aixm5_airspace.puml
+}
+class RoutePortion <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_routes.puml
+}
+
+Service <|-- AirportGroundService
+Service <|-- SearchRescueService
+AirportGroundService <|-- AircraftGroundService
+AirportGroundService <|-- AirportClearanceService
+AirportGroundService <|-- AirportSuppliesService
+AirportGroundService <|-- FireFightingService
+AirportGroundService <|-- PassengerService
+
+AirportGroundService --> "0..*" AirportHeliport : isProvidedAt (airportHeliport)
+
+AirportSuppliesService --> "0..*" Fuel : provides (fuelSupply)
+AirportSuppliesService --> "0..*" Oil : provides (oilSupply)
+AirportSuppliesService --> "0..*" Nitrogen : provides (nitrogenSupply)
+AirportSuppliesService --> "0..*" Oxygen : provides (oxygenSupply)
+
+ApronElement --> "0..*" AirportSuppliesService : isProvidedWith (supplyService)
+VerticalStructure --> "0..*" AirportSuppliesService : supports (supportedService)
+VerticalStructure --> "0..*" PassengerService : hosts (hostedPassengerService)
+
+SearchRescueService --> "0..*" Airspace : services (clientAirspace)
+SearchRescueService --> "0..*" RoutePortion : services (clientRoute)
+
+@enduml

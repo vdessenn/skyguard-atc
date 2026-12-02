@@ -1,0 +1,127 @@
+@startuml aixm5_markings
+title Vue Balisage de surface - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/) :
+'   Class_Marking.html, Class_MarkingElement.html, Class_MarkingExtent.html, Class_AirportProtectionAreaMarking.html,
+'   Class_ApronMarking.html, Class_DeicingAreaMarking.html, Class_GuidanceLineMarking.html, Class_RunwayMarking.html,
+'   Class_StandMarking.html, Class_TaxiHoldingPositionMarking.html, Class_TaxiwayMarking.html,
+'   Class_TouchDownLiftOffMarking.html
+' Omises : hasAnnotations (Note) sur toutes les classes. Les attributs hérités de Marking (markingICAOStandard,
+'   condition) ne sont pas répétés sur les sous-classes. Aucun balisage n'est consommé par la simulation.
+' Incertitude : Marking est marquée « Abstract » dans le chemin de la page ; les 9 sous-classes sont celles listées par la page Marking.
+
+abstract class Marking <<out>> << (F,#B3D9FF) >> {
+    markingICAOStandard : CodeYesNoType
+    condition : CodeMarkingConditionType
+}
+
+class MarkingElement <<out>> {
+    colour : CodeColourType
+    style : CodeMarkingStyleType
+}
+
+class MarkingExtent <<out>> {
+}
+
+class AirportProtectionAreaMarking <<out>> << (F,#B3D9FF) >> {
+    markingLocation : CodeProtectAreaSectionType
+}
+
+class ApronMarking <<out>> << (F,#B3D9FF) >> {
+    markingLocation : CodeApronSectionType
+}
+
+class DeicingAreaMarking <<out>> << (F,#B3D9FF) >> {
+}
+
+class GuidanceLineMarking <<out>> << (F,#B3D9FF) >> {
+}
+
+class RunwayMarking <<out>> << (F,#B3D9FF) >> {
+    markingLocation : CodeRunwaySectionType
+}
+
+class StandMarking <<out>> << (F,#B3D9FF) >> {
+}
+
+class TaxiHoldingPositionMarking <<out>> << (F,#B3D9FF) >> {
+}
+
+class TaxiwayMarking <<out>> << (F,#B3D9FF) >> {
+    markingLocation : CodeTaxiwaySectionType
+}
+
+class TouchDownLiftOffMarking <<out>> << (F,#B3D9FF) >> {
+    markingLocation : CodeTLOFSectionType
+}
+
+' Stubs : définis dans d'autres vues
+class AirportHeliportProtectionArea <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway_equipment.puml
+}
+class Apron <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class DeicingArea <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_apron_taxiway.puml
+}
+class GuidanceLine <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_apron_taxiway.puml
+}
+class Runway <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class AircraftStand <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class TaxiHoldingPosition <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_apron_taxiway.puml
+}
+class Taxiway <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class TaxiwayElement <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class TouchDownLiftOff <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class ElevatedPoint <<out>> {
+    voir aixm5_obstacle.puml
+}
+class ElevatedCurve <<out>> {
+    voir aixm5_obstacle.puml
+}
+class ElevatedSurface <<out>> {
+    voir aixm5_obstacle.puml
+}
+
+Marking <|-- AirportProtectionAreaMarking
+Marking <|-- ApronMarking
+Marking <|-- DeicingAreaMarking
+Marking <|-- GuidanceLineMarking
+Marking <|-- RunwayMarking
+Marking <|-- StandMarking
+Marking <|-- TaxiHoldingPositionMarking
+Marking <|-- TaxiwayMarking
+Marking <|-- TouchDownLiftOffMarking
+
+Marking "1" *-- "0..*" MarkingElement : element
+MarkingElement "1" *-- "0..*" MarkingExtent : extent
+MarkingExtent "0..*" --> "0..1" ElevatedPoint : location
+MarkingExtent "0..*" --> "0..1" ElevatedCurve : curveExtent
+MarkingExtent "0..*" --> "0..1" ElevatedSurface : surfaceExtent
+
+AirportProtectionAreaMarking "0..*" --> "0..1" AirportHeliportProtectionArea : markedProtectionArea
+ApronMarking "0..*" --> "0..1" Apron : markedApron
+DeicingAreaMarking "0..*" --> "0..1" DeicingArea : markedDeicingArea
+GuidanceLineMarking "0..*" --> "0..1" GuidanceLine : markedGuidanceLine
+RunwayMarking "0..*" --> "0..1" Runway : markedRunway
+StandMarking "0..*" --> "0..1" AircraftStand : markedStand
+TaxiHoldingPositionMarking "0..*" --> "0..1" TaxiHoldingPosition : markedTaxiHold
+TaxiwayMarking "0..*" --> "0..1" Taxiway : markedTaxiway
+TaxiwayMarking "0..*" --> "0..1" TaxiwayElement : markedElement
+TouchDownLiftOffMarking "0..*" --> "0..1" TouchDownLiftOff : markedTouchDownLiftOff
+
+@enduml

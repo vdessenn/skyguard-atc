@@ -1,0 +1,149 @@
+@startuml aixm5_navaids_special
+title Vue Navaids spéciaux, checkpoints et statuts - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/) :
+'   AIXM/Class_SpecialNavigationSystem.html, Class_SpecialNavigationStation.html,
+'   Class_SpecialNavigationStationStatus.html, Class_Azimuth.html, Class_Elevation.html,
+'   Class_DirectionFinder.html, Class_SDF.html, Class_NavigationSystemCheckpoint.html,
+'   Class_CheckpointVOR.html, Class_CheckpointINS.html, Class_NavaidEquipmentMonitoring.html,
+'   Class_NavaidOperationalStatus.html, Class_AuthorityForNavaidEquipment.html,
+'   Class_AuthorityForSpecialNavigationStation.html, Class_AuthorityForSpecialNavigationSystem.html
+' Complète aixm5_navaids.puml : Navaid, NavaidEquipment et VOR y sont définis (stubs ici).
+' Omises (associations non dessinées) : GuidanceService, VerticalStructure (hosts), Note,
+'   Timesheet (via PropertiesWithSchedule), InformationService (DirectionFinder.informationProvision),
+'   AirTrafficControlService (DirectionFinder.aircraftLocator), EquipmentChoice (voir aixm5_surveillance.puml).
+' Attributs hérités de NavaidEquipment / NavigationSystemCheckpoint / PropertiesWithSchedule non répétés.
+' CheckpointINS n'a aucun attribut propre sur sa page.
+' Les cardinalités d'attributs ne figurent pas sur les pages : non reportées.
+
+class SpecialNavigationSystem <<out>> << (F,#B3D9FF) >> {
+    type : CodeSpecialNavigationSystemType
+    designator : CodeSpecialNavigationChainDesignatorType
+    name : TextNameType
+}
+
+class SpecialNavigationStation <<out>> << (F,#B3D9FF) >> {
+    name : TextNameType
+    type : CodeSpecialNavigationStationType
+    frequency : ValFrequencyType
+    emission : CodeRadioEmissionType
+}
+
+class SpecialNavigationStationStatus <<out>> {
+    operationalStatus : CodeStatusNavaidType
+}
+
+class Azimuth <<out>> << (F,#B3D9FF) >> {
+    type : CodeMLSAzimuthType
+    trueBearing : ValBearingType
+    trueBearingAccuracy : ValAngleType
+    magneticBearing : ValBearingType
+    angleProportionalLeft : ValAngleType
+    angleProportionalRight : ValAngleType
+    angleCoverLeft : ValAngleType
+    angleCoverRight : ValAngleType
+    channel : CodeMLSChannelType
+}
+
+class Elevation <<out>> << (F,#B3D9FF) >> {
+    angleNominal : ValAngleType
+    angleMinimum : ValAngleType
+    angleSpan : ValAngleType
+    angleAccuracy : ValAngleType
+}
+
+class DirectionFinder <<out>> << (F,#B3D9FF) >> {
+    doppler : CodeYesNoType
+}
+
+class SDF <<out>> << (F,#B3D9FF) >> {
+    frequency : ValFrequencyType
+    magneticBearing : ValBearingType
+    trueBearing : ValBearingType
+}
+
+class NavigationSystemCheckpoint <<out>> << (F,#B3D9FF) >> {
+    category : CodeCheckpointCategoryType
+    upperLimit : ValDistanceVerticalType
+    upperLimitReference : CodeVerticalReferenceType
+    lowerLimit : ValDistanceVerticalType
+    lowerLimitReference : CodeVerticalReferenceType
+    altitudeInterpretation : CodeAltitudeUseType
+    distance : ValDistanceType
+    angle : ValBearingType
+}
+
+class CheckpointVOR <<out>> << (F,#B3D9FF) >>
+class CheckpointINS <<out>> << (F,#B3D9FF) >>
+
+class NavaidEquipmentMonitoring <<out>> {
+    monitored : CodeYesNoType
+}
+
+class NavaidOperationalStatus <<out>> {
+    operationalStatus : CodeStatusNavaidType
+    signalType : CodeRadioSignalType
+}
+
+class AuthorityForNavaidEquipment <<out>> {
+    type : CodeAuthorityRoleType
+}
+class AuthorityForSpecialNavigationStation <<out>> {
+    type : CodeAuthorityRoleType
+}
+class AuthorityForSpecialNavigationSystem <<out>> {
+    type : CodeAuthorityRoleType
+}
+
+abstract class NavaidEquipment <<out>> {
+    voir aixm5_navaids.puml
+}
+class Navaid <<out>> {
+    voir aixm5_navaids.puml
+}
+class VOR <<out>> {
+    voir aixm5_navaids.puml
+}
+class OrganisationAuthority <<out>> {
+    voir aixm5_organisation.puml
+}
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+}
+class ElevatedPoint <<out>> {
+    voir aixm5_obstacle.puml
+}
+abstract class PropertiesWithSchedule <<out>> {
+    voir aixm5_time.puml
+}
+
+NavaidEquipment <|-- Azimuth
+NavaidEquipment <|-- Elevation
+NavaidEquipment <|-- DirectionFinder
+NavaidEquipment <|-- SDF
+NavigationSystemCheckpoint <|-- CheckpointVOR
+NavigationSystemCheckpoint <|-- CheckpointINS
+PropertiesWithSchedule <|-- SpecialNavigationStationStatus
+PropertiesWithSchedule <|-- NavaidEquipmentMonitoring
+PropertiesWithSchedule <|-- NavaidOperationalStatus
+
+SpecialNavigationStation "0..*" -- "0..1" SpecialNavigationSystem : belongsTo\n(systemChain)
+SpecialNavigationStation "0..*" -- "0..*" SpecialNavigationStationStatus : isOperationalBy\n(availability)
+SpecialNavigationStation "0..*" -- "0..1" ElevatedPoint : isLocatedAt\n(position)
+SpecialNavigationStation "0..*" -- "0..1" OrganisationAuthority : isMaintainedBy\n(responsibleOrganisation)
+SpecialNavigationSystem "0..*" -- "0..1" OrganisationAuthority : isMaintainedBy\n(responsibleOrganisation)
+(SpecialNavigationStation, OrganisationAuthority) .. AuthorityForSpecialNavigationStation
+(SpecialNavigationSystem, OrganisationAuthority) .. AuthorityForSpecialNavigationSystem
+
+NavaidEquipment "0..*" -- "0..*" OrganisationAuthority : isUnderResponsibilityOf\n(authority)
+(NavaidEquipment, OrganisationAuthority) .. AuthorityForNavaidEquipment
+NavaidEquipment "0..*" -- "0..*" NavaidEquipmentMonitoring : isUnmonitoredBy\n(monitoring)
+NavaidEquipment "0..*" -- "0..*" NavaidOperationalStatus : worksBy\n(availability)
+Navaid "0..*" -- "0..*" NavaidOperationalStatus : worksBy\n(availability)
+
+NavigationSystemCheckpoint "0..*" -- "0..1" AirportHeliport : establishedAt\n(airportHeliport)
+NavigationSystemCheckpoint "0..*" -- "0..1" ElevatedPoint : isDeterminedBy\n(position)
+CheckpointVOR "0..*" -- "0..1" VOR : references\n(checkPointFacility)
+
+@enduml

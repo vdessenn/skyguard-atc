@@ -72,10 +72,7 @@ note bottom of ElevatedCurve : specialisation de Curve (GM_CurveSegment 1..*)
 note bottom of ElevatedSurface : specialisation de Surface (GM_SurfacePatch 1..*)
 
 class LightElement <<out>> {
-    colour : CodeColourType
-    intensityLevel : CodeLightIntensityType
-    intensity : ValLightIntensityType
-    type : CodeLightSourceType
+    voir aixm5_lighting.puml
 }
 class VerticalStructureLightingStatus <<out>> {
     status : CodeStatusOperationsType

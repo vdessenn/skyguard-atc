@@ -1,0 +1,140 @@
+@startuml aixm5_legs
+title Vue Segments de procédure (legs) - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/) :
+'   Class_SegmentLeg.html, Class_ApproachLeg.html, Class_InitialLeg.html, Class_IntermediateLeg.html,
+'   Class_FinalLeg.html, Class_MissedApproachLeg.html, Class_ArrivalFeederLeg.html, Class_ArrivalLeg.html,
+'   Class_DepartureLeg.html, Class_FASDataBlock.html, Class_ProcedureDME.html, Class_HoldingUse.html
+' Notes de modélisation :
+'  - Hiérarchie lue sur les pages : InitialLeg, IntermediateLeg, FinalLeg, MissedApproachLeg et ArrivalFeederLeg
+'    spécialisent ApproachLeg ; ApproachLeg, ArrivalLeg et DepartureLeg spécialisent SegmentLeg.
+'  - ApproachLeg n'a aucun attribut propre. HoldingUse est une classe d'association SegmentLeg - HoldingPattern.
+'  - Cardinalités côté source déduites (« 0..* »), les pages ne les donnent pas.
+'  - Choix de simulation : les legs d'approche sont <<planned>> (procédures d'approche de la cible).
+'  - Références de SegmentLeg (points, indications, attente, DME) : voir aixm5_leg_references.puml.
+' Omises : associations de SegmentLeg vers Curve (trajectory), Note, AircraftCharacteristic (aircraftCategory),
+'   ObstacleAssessmentArea (designSurface) ; ApproachCondition de FinalLeg/MissedApproachLeg ; finalPathAlignmentPoint.
+
+class SegmentLeg <<planned>> << (F,#B3D9FF) >> {
+    endConditionDesignator : CodeSegmentTerminationType
+    legPath : CodeTrajectoryType
+    legTypeARINC : CodeSegmentPathType
+    course : ValBearingType
+    courseType : CodeCourseType
+    courseDirection : CodeDirectionReferenceType
+    turnDirection : CodeDirectionTurnType
+    speedLimit : ValSpeedType
+    speedReference : CodeSpeedReferenceType
+    speedInterpretation : CodeAltitudeUseType
+    bankAngle : ValAngleType
+    length : ValDistanceType
+    duration : ValDurationType
+    procedureTurnRequired : CodeYesNoType
+    upperLimitAltitude : ValDistanceVerticalType
+    upperLimitReference : CodeVerticalReferenceType
+    lowerLimitAltitude : ValDistanceVerticalType
+    lowerLimitReference : CodeVerticalReferenceType
+    altitudeInterpretation : CodeAltitudeUseType
+    altitudeOverrideATC : ValDistanceVerticalType
+    altitudeOverrideReference : CodeVerticalReferenceType
+    verticalAngle : ValAngleType
+}
+
+class DepartureLeg <<planned>> << (F,#B3D9FF) >> {
+    requiredNavigationPerformance : CodeRNPType
+    minimumObstacleClearanceAltitude : ValDistanceVerticalType
+}
+
+class ArrivalLeg <<planned>> << (F,#B3D9FF) >> {
+    requiredNavigationPerformance : CodeRNPType
+}
+
+class ApproachLeg <<planned>> << (F,#B3D9FF) >> {
+}
+
+class ArrivalFeederLeg <<planned>> << (F,#B3D9FF) >> {
+    requiredNavigationPerformance : CodeRNPType
+}
+
+class InitialLeg <<planned>> << (F,#B3D9FF) >> {
+    requiredNavigationPerformance : CodeRNPType
+}
+
+class IntermediateLeg <<planned>> << (F,#B3D9FF) >> {
+    requiredNavigationPerformance : CodeRNPType
+}
+
+class FinalLeg <<planned>> << (F,#B3D9FF) >> {
+    guidanceSystem : CodeFinalGuidanceType
+    landingSystemCategory : CodeApproachGuidanceType
+    minimumBaroVnavTemperature : ValTemperatureType
+    rnpDMEAuthorized : CodeYesNoType
+    courseOffsetAngle : ValBearingType
+    courseOffsetSide : CodeSideType
+    courseCentrelineDistance : ValDistanceType
+    courseOffsetDistance : ValDistanceType
+    courseCentrelineIntersect : CodeRelativePositionType
+}
+
+class MissedApproachLeg <<planned>> << (F,#B3D9FF) >> {
+    type : CodeMissedApproachType
+    thresholdAfterMAPT : CodeYesNoType
+    heightMAPT : ValDistanceVerticalType
+    requiredNavigationPerformance : CodeRNPType
+}
+
+class FASDataBlock <<out>> {
+    approachPerformanceDesignator : NoSequenceType
+    codeICAO : CodeICAOCountryType
+    CRCRemainder : ValHexType
+    horizontalAlarmLimit : ValAlarmLimitType
+    verticalAlarmLimit : ValAlarmLimitType
+    lengthOffset : ValDistanceType
+    operationType : NoSequenceType
+    referencePathDataSelector : NoSequenceType
+    referencePathIdentifier : CodeReferencePathIdentifierType
+    routeIndicator : CodeRouteIndicatorType
+    serviceProviderSBAS : NoSequenceType
+    thresholdCourseWidth : ValDistanceType
+}
+
+' Stubs
+class StandardInstrumentDeparture <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class StandardInstrumentArrival <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class InstrumentApproachProcedure <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_approach.puml
+}
+class TerminalSegmentPoint <<planned>> {
+    voir aixm5_procedures.puml
+}
+class SignificantPoint <<used>> <<choice>> {
+    voir aixm5_routes.puml
+}
+class DepartureArrivalCondition <<planned>> {
+    voir aixm5_navigation_area.puml
+}
+
+SegmentLeg <|-- ApproachLeg
+SegmentLeg <|-- ArrivalLeg
+SegmentLeg <|-- DepartureLeg
+ApproachLeg <|-- InitialLeg
+ApproachLeg <|-- IntermediateLeg
+ApproachLeg <|-- FinalLeg
+ApproachLeg <|-- MissedApproachLeg
+ApproachLeg <|-- ArrivalFeederLeg
+
+DepartureLeg "0..*" --> "0..1" StandardInstrumentDeparture : departure
+DepartureLeg "0..*" --> "0..*" DepartureArrivalCondition : condition
+ArrivalLeg "0..*" --> "0..1" StandardInstrumentArrival : arrival
+ApproachLeg "0..*" --> "0..1" InstrumentApproachProcedure : approach
+FinalLeg "0..*" --> "0..1" FASDataBlock : FASData
+FinalLeg "0..*" --> "0..1" TerminalSegmentPoint : visualDescentPoint
+FinalLeg "0..*" --> "0..1" SignificantPoint : finalPathAlignmentPoint
+
+
+@enduml

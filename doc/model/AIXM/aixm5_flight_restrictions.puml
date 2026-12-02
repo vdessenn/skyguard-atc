@@ -1,0 +1,89 @@
+@startuml aixm5_flight_restrictions
+' Sources (AIXM 5.1.1 UML HTML) :
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_FlightRestriction.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_FlightRestrictionRoute.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_FlightRestrictionLevel.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_FlightRoutingElement.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_FlightRoutingElementChoice.html
+' Les cardinalites d'attributs ne sont pas publiees : omises. Cardinalites d'associations : tables "Navigable associations".
+' Cote source des associations : non publie, non indique. Conditions de vol : voir aixm5_flight_conditions.puml.
+' Omises : Note (hasAnnotations 0..* sur chaque classe, voir aixm5_shared.puml), DirectFlightSegment (voir aixm5_flight_conditions.puml,
+'   cible de FlightRoutingElementChoice.hasDirect -> directFlightElement 0..1).
+title Vue Restrictions de vol (routings) - AIXM 5.1.1
+
+!include aixm5_common.puml
+
+class FlightRestriction <<planned>> << (F,#B3D9FF) >> {
+    designator : CodeFlightRestrictionDesignatorType
+    type : CodeFlightRestrictionType
+    instruction : TextInstructionType
+}
+
+class FlightRestrictionRoute <<planned>> {
+    priorPermission : CodeYesNoType
+}
+
+class FlightRoutingElement <<out>> {
+    orderNumber : NoSequenceType
+    speed : ValSpeedType
+    speedReference : CodeSpeedReferenceType
+    speedCriteria : CodeComparisonType
+}
+
+class FlightRoutingElementChoice <<out>> <<choice>> {
+}
+
+class FlightRestrictionLevel <<planned>> {
+    upperLevel : ValDistanceVerticalType
+    upperLevelReference : CodeVerticalReferenceType
+    lowerLevel : ValDistanceVerticalType
+    lowerLevelReference : CodeVerticalReferenceType
+}
+
+class FlightConditionCombination <<out>> {
+    voir aixm5_flight_conditions.puml
+}
+class DirectFlightSegment <<out>> {
+    voir aixm5_flight_conditions.puml
+}
+class ContactInformation <<out>> {
+    voir aixm5_shared.puml
+}
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+}
+class Airspace <<out>> {
+    voir aixm5_airspace.puml
+}
+class SignificantPoint <<out>> {
+    voir aixm5_routes.puml
+}
+class RoutePortion <<out>> {
+    voir aixm5_routes.puml
+}
+class AerialRefuelling <<out>> {
+    voir aixm5_airspace.puml
+}
+class StandardInstrumentDeparture <<out>> {
+    voir aixm5_procedures.puml
+}
+class StandardInstrumentArrival <<out>> {
+    voir aixm5_procedures.puml
+}
+
+FlightRestriction --> "0..1" FlightConditionCombination : flight
+FlightRestriction --> "0..*" FlightRestrictionRoute : regulatedRoute
+FlightRestrictionRoute --> "0..*" FlightRoutingElement : routeElement
+FlightRestrictionRoute --> "0..*" ContactInformation : contact
+FlightRoutingElement --> "0..*" FlightRestrictionLevel : flightLevel
+FlightRoutingElement --> "0..1" FlightRoutingElementChoice : element
+
+FlightRoutingElementChoice --> "0..1" AerialRefuelling : aerialRefuellingElement
+FlightRoutingElementChoice --> "0..1" AirportHeliport : airportHeliportElement
+FlightRoutingElementChoice --> "0..1" Airspace : airspaceElement
+FlightRoutingElementChoice --> "0..1" SignificantPoint : pointElement
+FlightRoutingElementChoice --> "0..1" StandardInstrumentArrival : standardInstrumentArrivalElement
+FlightRoutingElementChoice --> "0..1" StandardInstrumentDeparture : standardInstrumentDepartureElement
+FlightRoutingElementChoice --> "0..1" RoutePortion : routePortionElement
+FlightRoutingElementChoice --> "0..1" DirectFlightSegment : directFlightElement
+@enduml

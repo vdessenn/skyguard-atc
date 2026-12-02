@@ -1,0 +1,139 @@
+@startuml aixm5_surveillance
+title Vue Surveillance radar - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/) :
+'   AIXM/Class_RadarSystem.html, Class_RadarEquipment.html, Class_RadarComponent.html,
+'   Class_SurveillanceRadar.html, Class_PrimarySurveillanceRadar.html, Class_SecondarySurveillanceRadar.html,
+'   Class_PrecisionApproachRadar.html, Class_Reflector.html, Class_SurveillanceGroundStation.html,
+'   Class_EquipmentChoice.html, Class_RadioFrequencyArea.html
+' Omises : GuidanceService (association uses, hors lot), ContactInformation / Note / CircleSector
+'   (associations has / hasAnnotations / isDefinedBy[sector] non dessinées), RunwayCentrelinePoint.
+' Les attributs hérités de RadarEquipment / SurveillanceRadar ne sont pas répétés dans les sous-classes.
+' Les cardinalités d'attributs ne figurent pas sur les pages : non reportées.
+' Usage simulation : couverture de surveillance et portée (range) à lier au routeur ADS-B.
+
+class RadarSystem <<planned>> << (F,#B3D9FF) >> {
+    type : CodeRadarServiceType
+    model : TextNameType
+    generalTerrainMonitor : CodeYesNoType
+    broadcastIdentifier : TextDesignatorType
+}
+
+abstract class RadarEquipment <<out>> << (F,#B3D9FF) >> {
+    name : TextNameType
+    serialNumber : TextDesignatorType
+    range : ValDistanceType
+    rangeAccuracy : ValDistanceType
+    dualChannel : CodeYesNoType
+    movingTargetIndicator : CodeYesNoType
+    standbyPower : CodeStandbyPowerType
+    digital : CodeYesNoType
+    militaryUseOnly : CodeYesNoType
+    specialUseOnly : CodeYesNoType
+    specialAircraftOnly : CodeYesNoType
+    magneticVariation : ValMagneticVariationType
+    magneticVariationAccuracy : ValAngleType
+    dateMagneticVariation : DateYearType
+}
+
+class RadarComponent <<out>> {
+    collocationGroup : NoSequenceType
+}
+
+abstract class SurveillanceRadar <<planned>> << (F,#B3D9FF) >> {
+    verticalCoverageAltitude : ValDistanceVerticalType
+    verticalCoverageDistance : ValDistanceType
+    verticalCoverageAzimuth : ValBearingType
+    antennaTiltFixed : CodeYesNoType
+    tiltAngle : ValAngleType
+    automatedRadarTerminalSystem : TextDesignatorType
+}
+
+class PrimarySurveillanceRadar <<planned>> << (F,#B3D9FF) >> {
+    type : CodePrimaryRadarType
+}
+
+class SecondarySurveillanceRadar <<planned>> << (F,#B3D9FF) >> {
+    transponder : CodeTransponderType
+    autonomous : CodeYesNoType
+    monopulse : CodeYesNoType
+}
+
+class PrecisionApproachRadar <<out>> << (F,#B3D9FF) >> {
+    precisionApproachRadarType : CodePARType
+    slope : ValAngleType
+    slopeAccuracy : ValAngleType
+}
+
+class Reflector <<out>> {
+    type : CodeReflectorType
+}
+
+class SurveillanceGroundStation <<out>> {
+    videoMap : CodeYesNoType
+}
+
+class RadioFrequencyArea <<out>> << (F,#B3D9FF) >> {
+    type : CodeRadioFrequencyAreaType
+    angleScallop : ValAngleType
+    signalType : CodeRadioSignalType
+}
+
+class EquipmentChoice <<out>> {
+    choix entre 5 cibles, aucun attribut
+}
+
+class Unit <<out>> {
+    voir aixm5_organisation.puml
+}
+class OrganisationAuthority <<out>> {
+    voir aixm5_organisation.puml
+}
+class RadioCommunicationChannel <<out>> {
+    voir aixm5_organisation.puml
+}
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+}
+class ElevatedPoint <<out>> {
+    voir aixm5_obstacle.puml
+}
+class Runway <<out>> {
+    voir aixm5_runway.puml
+}
+class Surface <<out>> {
+    voir aixm5_airspace.puml
+}
+abstract class NavaidEquipment <<out>> {
+    voir aixm5_navaids.puml
+}
+class SpecialNavigationStation <<out>> {
+    voir aixm5_navaids_special.puml
+}
+
+RadarEquipment <|-- SurveillanceRadar
+RadarEquipment <|-- PrecisionApproachRadar
+SurveillanceRadar <|-- PrimarySurveillanceRadar
+SurveillanceRadar <|-- SecondarySurveillanceRadar
+
+RadarSystem "0..*" -- "0..*" RadarEquipment : isComposedOf\n(radarEquipment)
+(RadarSystem, RadarEquipment) .. RadarComponent
+RadarSystem "0..*" -- "0..1" AirportHeliport : isSituatedAt\n(airportHeliport)
+RadarSystem "0..*" -- "0..*" Runway : IsUtilised\n(PARRunway)
+RadarSystem "0..*" -- "0..*" OrganisationAuthority : isManagedBy\n(office)
+RadarSystem "0..*" -- "0..1" ElevatedPoint : isNavigableBy\n(location)
+RadarEquipment "0..*" -- "0..1" ElevatedPoint : isPlacedAt\n(location)
+SurveillanceRadar "0..*" -- "0..*" Unit : groundStation\n(SurveillanceGroundStation)
+(SurveillanceRadar, Unit) .. SurveillanceGroundStation
+PrecisionApproachRadar "0..*" -- "0..*" Reflector : utilises\n(reflector)
+
+RadioFrequencyArea "0..*" -- "0..1" EquipmentChoice : limits\n(equipment)
+RadioFrequencyArea "0..*" -- "0..*" Surface : isDefinedBy\n(extent)
+EquipmentChoice "0..1" -- "0..1" NavaidEquipment : navaidEquipment
+EquipmentChoice "0..1" -- "0..1" SpecialNavigationStation : specialNavigationStation
+EquipmentChoice "0..1" -- "0..1" RadioCommunicationChannel : frequency
+EquipmentChoice "0..1" -- "0..1" PrecisionApproachRadar : precisionApproachRadar
+EquipmentChoice "0..1" -- "0..1" SecondarySurveillanceRadar : radar
+
+@enduml

@@ -1,0 +1,128 @@
+@startuml aixm5_lighting
+title Vue Éclairage au sol - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/) :
+'   Class_GroundLightSystem.html, Class_ApronLightSystem.html, Class_GuidanceLineLightSystem.html,
+'   Class_RunwayProtectAreaLightSystem.html, Class_TaxiHoldingPositionLightSystem.html, Class_TaxiwayLightSystem.html,
+'   Class_TouchDownLiftOffLightSystem.html, Class_GroundLightingAvailability.html, Class_LightActivation.html,
+'   Class_LightElement.html, Class_LightElementStatus.html, Class_AeronauticalGroundLight.html
+' Omises : hasAnnotations (Note) ; GroundLightingAvailability et LightElementStatus héritent de PropertiesWithSchedule
+'   (Timesheet, special dates) : héritage et associations non tracés ; VerticalStructure.supports et
+'   VerticalStructurePart.isLighted (voir aixm5_obstacle.puml) ; VisualGlideSlopeIndicator (sous-classe de GroundLightSystem).
+' Attributs hérités de GroundLightSystem (emergencyLighting, intensityLevel, colour) non répétés sur les sous-classes.
+' GroundLightSystem, ApproachLightingSystem et RunwayDirectionLightSystem : voir aixm5_runway.puml (LightElement n'y est
+'   pas défini, il l'est ici). AeronauticalGroundLight : feature autonome (paquet Visual Navigation), pas une sous-classe de GroundLightSystem.
+
+class ApronLightSystem <<out>> << (F,#B3D9FF) >> {
+    position : CodeApronSectionType
+}
+
+class GuidanceLineLightSystem <<out>> << (F,#B3D9FF) >> {
+}
+
+class RunwayProtectAreaLightSystem <<out>> << (F,#B3D9FF) >> {
+    position : CodeProtectAreaSectionType
+}
+
+class TaxiHoldingPositionLightSystem <<out>> << (F,#B3D9FF) >> {
+    type : CodeLightHoldingPositionType
+}
+
+class TaxiwayLightSystem <<out>> << (F,#B3D9FF) >> {
+    position : CodeTaxiwaySectionType
+}
+
+class TouchDownLiftOffLightSystem <<out>> << (F,#B3D9FF) >> {
+    position : CodeTLOFSectionType
+}
+
+class GroundLightingAvailability <<out>> {
+    operationalStatus : CodeStatusOperationsType
+}
+
+class LightElement <<out>> {
+    colour : CodeColourType
+    intensityLevel : CodeLightIntensityType
+    intensity : ValLightIntensityType
+    type : CodeLightSourceType
+}
+
+class LightElementStatus <<out>> {
+    status : CodeStatusOperationsType
+}
+
+class LightActivation <<out>> {
+    clicks : NoNumberType
+    intensityLevel : CodeLightIntensityType
+    activation : CodeSystemActivationType
+}
+
+class AeronauticalGroundLight <<out>> << (F,#B3D9FF) >> {
+    name : TextNameType
+    type : CodeGroundLightingType
+    colour : CodeColourType
+    flashing : CodeYesNoType
+}
+
+' Stubs : définis dans d'autres vues
+class GroundLightSystem <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class PilotControlledLighting <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_air_traffic_services.puml
+}
+class Apron <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class Taxiway <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class AirportHeliport <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class GuidanceLine <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_apron_taxiway.puml
+}
+class TaxiHoldingPosition <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_apron_taxiway.puml
+}
+class RunwayProtectArea <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway_equipment.puml
+}
+class TouchDownLiftOff <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class VerticalStructure <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_obstacle.puml
+}
+class ElevatedPoint <<out>> {
+    voir aixm5_obstacle.puml
+}
+
+GroundLightSystem <|-- ApronLightSystem
+GroundLightSystem <|-- GuidanceLineLightSystem
+GroundLightSystem <|-- RunwayProtectAreaLightSystem
+GroundLightSystem <|-- TaxiHoldingPositionLightSystem
+GroundLightSystem <|-- TaxiwayLightSystem
+GroundLightSystem <|-- TouchDownLiftOffLightSystem
+
+GroundLightSystem "1" *-- "0..*" LightElement : element
+GroundLightSystem "0..*" --> "0..*" GroundLightingAvailability : availability
+LightElement "1" *-- "0..*" LightElementStatus : availability
+LightElement "0..*" --> "0..1" ElevatedPoint : location
+PilotControlledLighting "0..*" --> "0..*" GroundLightSystem : activatedGroundLighting
+PilotControlledLighting "0..*" --> "0..*" LightActivation : controlledLightIntensity
+
+ApronLightSystem "0..*" --> "0..1" Apron : lightedApron
+GuidanceLineLightSystem "0..*" --> "0..1" GuidanceLine : lightedGuidanceLine
+RunwayProtectAreaLightSystem "0..*" --> "0..1" RunwayProtectArea : lightedArea
+TaxiHoldingPositionLightSystem "0..*" --> "0..1" TaxiHoldingPosition : taxiHolding
+TaxiwayLightSystem "0..*" --> "0..1" Taxiway : lightedTaxiway
+TouchDownLiftOffLightSystem "0..*" --> "0..1" TouchDownLiftOff : lightedTouchDownLiftOff
+
+AeronauticalGroundLight "0..*" --> "0..1" AirportHeliport : aerodromeBeacon
+AeronauticalGroundLight "0..*" --> "0..1" VerticalStructure : structureBeacon
+AeronauticalGroundLight "0..*" --> "0..1" ElevatedPoint : location
+
+@enduml

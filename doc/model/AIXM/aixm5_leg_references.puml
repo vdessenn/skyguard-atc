@@ -1,0 +1,51 @@
+@startuml aixm5_leg_references
+title Vue Références des segments de procédure - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/) :
+'   Class_SegmentLeg.html, Class_ProcedureDME.html, Class_HoldingUse.html
+' HoldingUse est une classe d'association SegmentLeg - HoldingPattern.
+' Cardinalités côté source déduites (« 0..* »), les pages ne les donnent pas.
+
+class HoldingUse <<planned>> {
+    holdingUse : CodeHoldingUseType
+    instruction : TextInstructionType
+    instructedAltitude : ValDistanceVerticalType
+    instructionAltitudeReference : CodeVerticalReferenceType
+}
+
+class ProcedureDME <<out>> << (F,#B3D9FF) >> {
+    criticalDME : CodeYesNoType
+    satisfactory : CodeYesNoType
+}
+
+class SegmentLeg <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_legs.puml
+}
+class TerminalSegmentPoint <<planned>> {
+    voir aixm5_procedures.puml
+}
+class AngleIndication <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class DistanceIndication <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class HoldingPattern <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_holding.puml
+}
+class DME <<out>> {
+    voir aixm5_navaids.puml
+}
+
+SegmentLeg "0..*" --> "0..1" TerminalSegmentPoint : startPoint
+SegmentLeg "0..*" --> "0..1" TerminalSegmentPoint : endPoint
+SegmentLeg "0..*" --> "0..1" TerminalSegmentPoint : arcCentre
+SegmentLeg "0..*" --> "0..1" AngleIndication : angle
+SegmentLeg "0..*" --> "0..1" DistanceIndication : distance
+SegmentLeg "0..*" --> "0..1" HoldingPattern : holding
+(SegmentLeg, HoldingPattern) .. HoldingUse
+ProcedureDME "0..*" --> "0..1" SegmentLeg : segmentLeg
+ProcedureDME "0..*" --> "0..1" DME : DME
+
+@enduml

@@ -1,0 +1,117 @@
+@startuml aixm5_runway_equipment
+title Vue Piste, équipements et aires de protection - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/) :
+'   Class_ArrestingGear.html, Class_ArrestingGearExtent.html, Class_RunwayBlastPad.html,
+'   Class_AirportHeliportProtectionArea.html, Class_RunwayProtectArea.html, Class_TouchDownLiftOffSafeArea.html,
+'   Class_RunwayVisualRange.html, Class_VisualGlideSlopeIndicator.html, Class_NavaidEquipmentDistance.html,
+'   Class_RunwayCentrelinePoint.html (association hasEstablished)
+' Omises (lisibilité) : hasAnnotations (Note) ; hasSurfaceDescribedBy (SurfaceCharacteristics, voir aixm5_airport_areas.puml)
+'   de ArrestingGear, RunwayBlastPad et AirportHeliportProtectionArea ;
+'   associations de GroundLightSystem (isOperationalBy, isMadeOf) héritées par VisualGlideSlopeIndicator.
+' AirportHeliportProtectionArea : classe abstraite, spécialisée en RunwayProtectArea et TouchDownLiftOffSafeArea.
+
+abstract class AirportHeliportProtectionArea <<out>> << (F,#B3D9FF) >> {
+    width : ValDistanceType
+    length : ValDistanceType
+    lighting : CodeYesNoType
+    obstacleFree : CodeYesNoType
+}
+
+class RunwayProtectArea <<planned>> << (F,#B3D9FF) >> {
+    type : CodeRunwayProtectionAreaType
+    status : CodeStatusOperationsType
+}
+
+class TouchDownLiftOffSafeArea <<out>> << (F,#B3D9FF) >> {
+}
+
+class RunwayVisualRange <<planned>> << (F,#B3D9FF) >> {
+    readingPosition : CodeRVRReadingType
+}
+
+class VisualGlideSlopeIndicator <<out>> << (F,#B3D9FF) >> {
+    type : CodeVASISType
+    position : CodeSideType
+    numberBox : NoNumberType
+    portable : CodeYesNoType
+    slopeAngle : ValAngleType
+    minimumEyeHeightOverThreshold : ValDistanceVerticalType
+}
+
+class ArrestingGear <<out>> << (F,#B3D9FF) >> {
+    status : CodeStatusOperationsType
+    length : ValDistanceType
+    width : ValDistanceType
+    engageDevice : CodeArrestingGearEngageDeviceType
+    absorbType : CodeArrestingGearEnergyAbsorbType
+    bidirectional : CodeYesNoType
+    location : ValDistanceType
+}
+
+class ArrestingGearExtent <<out>> {
+}
+
+class RunwayBlastPad <<out>> << (F,#B3D9FF) >> {
+    length : ValDistanceType
+    status : CodeStatusOperationsType
+}
+
+class NavaidEquipmentDistance <<out>> {
+    distance : ValDistanceType
+    distanceAccuracy : ValDistanceType
+}
+
+' Stubs : définis dans d'autres vues
+class RunwayDirection <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class RunwayCentrelinePoint <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class TouchDownLiftOff <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class GroundLightSystem <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+abstract class NavaidEquipment <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_navaids.puml
+}
+class ElevatedPoint <<out>> {
+    voir aixm5_obstacle.puml
+}
+class ElevatedCurve <<out>> {
+    voir aixm5_obstacle.puml
+}
+class ElevatedSurface <<out>> {
+    voir aixm5_obstacle.puml
+}
+
+AirportHeliportProtectionArea <|-- RunwayProtectArea
+AirportHeliportProtectionArea <|-- TouchDownLiftOffSafeArea
+GroundLightSystem <|-- VisualGlideSlopeIndicator
+
+AirportHeliportProtectionArea "0..*" --> "0..1" ElevatedSurface : hasExtent (extent)
+RunwayProtectArea "0..*" --> "0..1" RunwayDirection : protects (protectedRunwayDirection)
+TouchDownLiftOffSafeArea "0..*" --> "0..1" TouchDownLiftOff : protects (protectedTouchDownLiftOff)
+
+RunwayVisualRange "0..*" --> "0..*" RunwayDirection : providesVisualRangeFor (associatedRunwayDirection)
+RunwayVisualRange "0..*" --> "0..1" ElevatedPoint : hasPosition (location)
+
+VisualGlideSlopeIndicator "0..*" --> "0..1" RunwayDirection : providesGuidanceFor (runwayDirection)
+
+ArrestingGear "0..*" --> "0..*" RunwayDirection : isUsedOn (runwayDirection)
+ArrestingGear "1" *-- "0..1" ArrestingGearExtent : hasShape (extent)
+ArrestingGearExtent "0..*" --> "0..1" ElevatedPoint : isPoint (pointExtent)
+ArrestingGearExtent "0..*" --> "0..1" ElevatedCurve : isCurve (curveExtent)
+ArrestingGearExtent "0..*" --> "0..1" ElevatedSurface : isPolygon (surfaceExtent)
+
+RunwayBlastPad "0..*" --> "0..1" RunwayDirection : isUsedOn (usedRunwayDirection)
+RunwayBlastPad "0..*" --> "0..1" ElevatedSurface : hasExtent (extent)
+
+RunwayCentrelinePoint "0..*" --> "0..*" NavaidEquipment : hasEstablished (navaidEquipment)
+(RunwayCentrelinePoint, NavaidEquipment) .. NavaidEquipmentDistance
+
+@enduml

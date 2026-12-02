@@ -1,0 +1,118 @@
+@startuml aixm5_approach
+title Vue Approche aux instruments - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources : https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_<X>.html pour X =
+'   InstrumentApproachProcedure, ApproachCondition, ApproachAltitudeTable, ApproachDistanceTable,
+'   ApproachTimingTable, FinalProfile, MissedApproachGroup
+' Notes : l'association hasAnnotations (0..* vers Note) de chaque classe est omise.
+' Cardinalités côté source (non données par les pages) : non indiquées, sauf lecture inverse d'une page.
+' Héritages non relus : ApproachLeg, FinalLeg, MissedApproachLeg stubbés sans leur super-classe SegmentLeg.
+' Associations héritées de Procedure (isBasedOn, contains, isActiveBy, isLimitedTo...) : voir aixm5_procedures.puml.
+' Omises : GuidanceService, ProcedureTransition, ProcedureAvailability, AirTrafficControlService, InformationService.
+
+class InstrumentApproachProcedure <<planned>> << (F,#B3D9FF) >> {
+    approachPrefix : CodeApproachPrefixType
+    approachType : CodeApproachType
+    multipleIdentification : CodeUpperAlphaType
+    copterTrack : ValBearingType
+    circlingIdentification : CodeUpperAlphaType
+    courseReversalInstruction : TextInstructionType
+    additionalEquipment : CodeApproachEquipmentAdditionalType
+    channelGNSS : ValChannelNumberType
+    WAASReliable : CodeYesNoType
+    communicationFailureInstruction : TextInstructionType
+}
+
+class ApproachCondition <<out>> {
+    finalApproachPath : CodeMinimaFinalApproachPathType
+    requiredNavigationPerformance : CodeRNPType
+    climbGradient : ValSlopeType
+}
+
+class FinalProfile <<planned>>
+
+class ApproachAltitudeTable <<out>> {
+    measurementPoint : CodeProcedureDistanceType
+    altitude : ValDistanceVerticalType
+    altitudeReference : CodeVerticalReferenceType
+}
+
+class ApproachDistanceTable <<out>> {
+    startingMeasurementPoint : CodeProcedureDistanceType
+    valueHAT : ValDistanceVerticalType
+    endingMeasurementPoint : CodeProcedureDistanceType
+    distance : ValDistanceType
+}
+
+class ApproachTimingTable <<out>> {
+    startingMeasurementPoint : CodeProcedureDistanceType
+    endingMeasurementPoint : CodeProcedureDistanceType
+    time : ValDurationType
+    speed : ValSpeedType
+}
+
+class MissedApproachGroup <<planned>> {
+    instruction : TextInstructionType
+    alternateClimbInstruction : TextInstructionType
+    alternateClimbAltitude : ValDistanceVerticalType
+}
+
+class Procedure <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class ApproachLeg <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class FinalLeg <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class MissedApproachLeg <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+}
+class LandingTakeoffAreaCollection <<out>> {
+    voir aixm5_procedures.puml
+}
+class AltimeterSource <<out>> {
+    voir aixm5_airport_areas.puml
+}
+class AircraftCharacteristic <<out>> {
+    voir aixm5_shared.puml
+}
+class ObstacleAssessmentArea <<out>> {
+    voir aixm5_surface_assessment.puml
+}
+class Minima <<out>> {
+    voir aixm5_minima_areas.puml
+}
+class CirclingRestriction <<out>> {
+    voir aixm5_minima_areas.puml
+}
+
+Procedure <|-- InstrumentApproachProcedure
+
+InstrumentApproachProcedure --> "0..1" FinalProfile : declares\n(finalProfile)
+InstrumentApproachProcedure --> "0..*" MissedApproachGroup : includes\n(missedInstruction)
+InstrumentApproachProcedure --> "0..1" LandingTakeoffAreaCollection : isForLandingAt\n(landing)
+InstrumentApproachProcedure --> "0..*" AirportHeliport : services\n(airportHeliport)
+ApproachLeg --> "0..1" InstrumentApproachProcedure : isPartOf\n(approach)
+
+FinalProfile --> "0..*" ApproachAltitudeTable : hasAltitude\n(altitude)
+FinalProfile --> "0..*" ApproachDistanceTable : hasDistance\n(distance)
+FinalProfile --> "0..*" ApproachTimingTable : hasTiming\n(timing)
+
+MissedApproachGroup --> "0..*" AltimeterSource : identifies\n(altimeter)
+
+FinalLeg --> "0..*" ApproachCondition : hasEstablished\n(condition)
+MissedApproachLeg --> "0..*" ApproachCondition : isAssessedFor\n(condition)
+ApproachCondition --> "0..1" AltimeterSource : identifies\n(altimeter)
+ApproachCondition --> "0..*" AircraftCharacteristic : isApprovedFor\n(aircraftCategory)
+ApproachCondition --> "0..*" ObstacleAssessmentArea : isEvaluatedBy\n(designSurface)
+ApproachCondition --> "0..*" LandingTakeoffAreaCollection : appliesTo\n(landingArea)
+ApproachCondition --> "0..*" CirclingRestriction : isAppliedTo\n(circlingRestriction)
+ApproachCondition --> "0..1" Minima : indicates\n(minimumSet)
+
+@enduml

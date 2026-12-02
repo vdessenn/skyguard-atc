@@ -1,0 +1,116 @@
+@startuml aixm5_contamination
+title Vue Contamination de surface - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/) :
+'   Class_SurfaceContamination.html, Class_SurfaceContaminationLayer.html, Class_Ridge.html,
+'   Class_AircraftStandContamination.html, Class_AirportHeliportContamination.html, Class_ApronContamination.html,
+'   Class_RunwayContamination.html, Class_RunwaySectionContamination.html, Class_TaxiwayContamination.html,
+'   Class_TouchDownLiftOffContamination.html, Class_Runway.html (rôles isContaminated / hasSectionContaminated)
+' Omises : hasAnnotations (Note). Ce sont des objets (<<object>>), pas des features : rattachés à leur surface par
+'   l'association « isContaminated » (0..* côté contamination) ; les attributs hérités de SurfaceContamination ne sont
+'   pas répétés. Les sous-classes AircraftStand/AirportHeliport/Apron/Taxiway/TouchDownLiftOff n'ont aucun attribut propre.
+' Usage : SurfaceContamination et RunwayContamination = état de piste utilisable pour l'atterrissage (cible).
+' Incertitude : côté source des associations (0..1 supposé, non indiqué par la page) ; la page RunwayContamination ne
+'   liste pas l'association entrante, elle est lue sur la page Runway.
+
+abstract class SurfaceContamination <<planned>> {
+    observationTime : DateTimeType
+    depth : ValDepthType
+    frictionCoefficient : ValFrictionType
+    frictionEstimation : CodeFrictionEstimateType
+    frictionDevice : CodeFrictionDeviceType
+    obscuredLights : CodeYesNoType
+    furtherClearanceTime : TimeType
+    furtherTotalClearance : CodeYesNoType
+    nextObservationTime : DateTimeType
+    proportion : ValPercentType
+}
+
+class SurfaceContaminationLayer <<out>> {
+    layerOrder : NoSequenceType
+    type : CodeContaminationType
+}
+
+class Ridge <<out>> {
+    side : CodeSideType
+    distance : ValDistanceType
+    depth : ValDepthType
+}
+
+class RunwayContamination <<planned>> {
+    clearedLength : ValDistanceType
+    clearedWidth : ValDistanceType
+    clearedSide : CodeSideType
+    furtherClearanceLength : ValDistanceType
+    furtherClearanceWidth : ValDistanceType
+    obscuredLightsSide : CodeSideType
+    clearedLengthBegin : ValDistanceType
+    taxiwayAvailable : CodeYesNoType
+    apronAvailable : CodeYesNoType
+}
+
+class RunwaySectionContamination <<out>> {
+    section : CodeRunwaySectionType
+}
+
+class TaxiwayContamination <<out>> {
+    clearedWidth : ValDistanceType
+}
+
+class AircraftStandContamination <<out>> {
+}
+
+class AirportHeliportContamination <<out>> {
+}
+
+class ApronContamination <<out>> {
+}
+
+class TouchDownLiftOffContamination <<out>> {
+}
+
+' Stubs : définis dans d'autres vues
+class Runway <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class Taxiway <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class Apron <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class AircraftStand <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class AirportHeliport <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_aerodrome.puml
+}
+class TouchDownLiftOff <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_runway.puml
+}
+class ElevatedSurface <<out>> {
+    voir aixm5_obstacle.puml
+}
+
+SurfaceContamination <|-- RunwayContamination
+SurfaceContamination <|-- RunwaySectionContamination
+SurfaceContamination <|-- TaxiwayContamination
+SurfaceContamination <|-- AircraftStandContamination
+SurfaceContamination <|-- AirportHeliportContamination
+SurfaceContamination <|-- ApronContamination
+SurfaceContamination <|-- TouchDownLiftOffContamination
+
+SurfaceContamination "1" *-- "0..*" SurfaceContaminationLayer : layer
+SurfaceContamination "1" *-- "0..*" Ridge : criticalRidge
+SurfaceContaminationLayer "0..*" --> "0..*" ElevatedSurface : extent
+
+Runway "0..1" --> "0..*" RunwayContamination : overallContaminant
+Runway "0..1" --> "0..*" RunwaySectionContamination : areaContaminant
+Taxiway "0..1" --> "0..*" TaxiwayContamination : contaminant
+AircraftStand "0..1" --> "0..*" AircraftStandContamination : contaminant
+AirportHeliport "0..1" --> "0..*" AirportHeliportContamination : contaminant
+Apron "0..1" --> "0..*" ApronContamination : contaminant
+TouchDownLiftOff "0..1" --> "0..*" TouchDownLiftOffContamination : contaminant
+
+@enduml

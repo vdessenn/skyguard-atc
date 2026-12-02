@@ -1,0 +1,132 @@
+@startuml aixm5_minima_areas
+title Vue Minima et zones d'approche - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources : https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_<X>.html pour X =
+'   TerminalArrivalArea, TerminalArrivalAreaSector, CirclingArea, CirclingRestriction, Minima,
+'   EquipmentUnavailableAdjustment, EquipmentUnavailableAdjustmentColumn, SafeAltitudeArea,
+'   SafeAltitudeAreaSector, CircleSector
+' Notes : l'association hasAnnotations (0..* vers Note) de chaque classe est omise.
+' Cardinalités côté source (non données par les pages) : non indiquées.
+' CirclingRestriction hérite de PropertiesWithSchedule (page non lue) : héritage et associations
+'   isComposedOf / appliesSpecialDatesOf omis.
+' Associations CircleSector entrantes depuis NavigationAreaSector, NavigationAreaRestriction,
+'   NavigationAreaSector, RadioFrequencyArea : omises (autres vues).
+' Omises : aucune classe du lot.
+
+class TerminalArrivalArea <<out>> << (F,#B3D9FF) >> {
+    arrivalAreaType : CodeTAAType
+    outerBufferWidth : ValDistanceType
+    lateralBufferWidth : ValDistanceType
+}
+class TerminalArrivalAreaSector <<out>> {
+    flyByCode : CodeYesNoType
+    procedureTurnRequired : CodeYesNoType
+    altitudeDescription : CodeAltitudeUseType
+}
+class CirclingArea <<out>> << (F,#B3D9FF) >>
+class CirclingRestriction <<out>>
+class Minima <<out>> {
+    altitude : ValDistanceVerticalType
+    altitudeCode : CodeMinimumAltitudeType
+    altitudeReference : CodeVerticalReferenceType
+    height : ValDistanceVerticalType
+    militaryHeight : ValDistanceVerticalType
+    radioHeight : ValDistanceVerticalType
+    heightCode : CodeMinimumHeightType
+    heightReference : CodeHeightReferenceType
+    visibility : ValDistanceType
+    militaryVisibility : ValDistanceType
+    mandatoryRVR : CodeYesNoType
+    remoteAltimeterMinima : CodeYesNoType
+}
+class EquipmentUnavailableAdjustment <<out>> {
+    type : CodeEquipmentUnavailableType
+    approachLightingInoperative : CodeYesNoType
+}
+class EquipmentUnavailableAdjustmentColumn <<out>> {
+    guidanceEquipment : CodeApproachType
+    landingSystemLights : CodeYesNoType
+    equipmentRVR : CodeYesNoType
+    visibilityAdjustment : ValDistanceVerticalType
+    approachLightingInoperative : CodeYesNoType
+}
+class SafeAltitudeArea <<out>> << (F,#B3D9FF) >> {
+    safeAreaType : CodeSafeAltitudeType
+}
+class SafeAltitudeAreaSector <<out>> {
+    bufferWidth : ValDistanceType
+}
+class CircleSector <<out>> {
+    arcDirection : CodeArcDirectionType
+    fromAngle : ValBearingType
+    toAngle : ValBearingType
+    angleType : CodeBearingType
+    angleDirectionReference : CodeDirectionReferenceType
+    innerDistance : ValDistanceType
+    outerDistance : ValDistanceType
+    upperLimit : ValDistanceVerticalType
+    upperLimitReference : CodeVerticalReferenceType
+    lowerLimit : ValDistanceVerticalType
+    lowerLimitReference : CodeVerticalReferenceType
+}
+
+class InstrumentApproachProcedure <<planned>> << (F,#B3D9FF) >> {
+    voir aixm5_approach.puml
+}
+class ApproachCondition <<out>> {
+    voir aixm5_approach.puml
+}
+class Procedure <<out>> << (F,#B3D9FF) >> {
+    voir aixm5_procedures.puml
+}
+class SignificantPoint <<out>> {
+    voir aixm5_routes.puml
+}
+class AirportHeliport <<out>> {
+    voir aixm5_aerodrome.puml
+}
+class Surface <<out>> {
+    voir aixm5_airspace.puml
+}
+class Obstruction <<out>> {
+    voir aixm5_surface_assessment.puml
+}
+class ObstacleAssessmentArea <<out>> {
+    voir aixm5_surface_assessment.puml
+}
+class AircraftCharacteristic <<out>> {
+    voir aixm5_shared.puml
+}
+
+TerminalArrivalArea --> "0..*" TerminalArrivalAreaSector : isDefinedBy\n(sector)
+TerminalArrivalArea --> "0..1" InstrumentApproachProcedure : isFeederFor\n(approachRNAV)
+TerminalArrivalArea --> "0..1" SignificantPoint : isUsedForAngle\n(IAF)
+TerminalArrivalArea --> "0..1" SignificantPoint : isUsedForDistance\n(IF)
+TerminalArrivalArea --> "0..1" Surface : projects\n(buffer)
+TerminalArrivalAreaSector --> "0..1" CircleSector : isDescribedBy\n(sectorDefinition)
+TerminalArrivalAreaSector --> "0..1" Surface : shows\n(extent)
+TerminalArrivalAreaSector --> "0..*" Obstruction : isResolvedBy\n(significantObstacle)
+
+CirclingArea --> "0..*" ApproachCondition : has\n(condition)
+CirclingArea --> "0..1" InstrumentApproachProcedure : isUsedOn\n(approach)
+CirclingArea --> "0..1" Surface : isIllustratedBy\n(extent)
+CirclingArea --> "0..1" AircraftCharacteristic : isEvaluatedFor\n(aircraftCategory)
+CirclingArea --> "0..*" ObstacleAssessmentArea : isEvaluatedBy\n(designSurface)
+CirclingRestriction --> "0..1" CircleSector : isDescribedBy\n(sectorDescription)
+CirclingRestriction --> "0..1" Surface : isDepictedBy\n(restrictionArea)
+ApproachCondition --> "0..*" CirclingRestriction : isAppliedTo\n(circlingRestriction)
+
+ApproachCondition --> "0..1" Minima : indicates\n(minimumSet)
+Minima --> "0..*" EquipmentUnavailableAdjustment : isAdjustedBy\n(adjustmentINOP)
+EquipmentUnavailableAdjustment --> "0..*" EquipmentUnavailableAdjustmentColumn : contains\n(adjustmentINOPCol)
+
+Procedure --> "0..2" SafeAltitudeArea : isProtectedBy\n(safeAltitude)
+SafeAltitudeArea --> "0..*" AirportHeliport : isDefinedAt\n(location)
+SafeAltitudeArea --> "0..1" SignificantPoint : isBasedOn\n(centrePoint)
+SafeAltitudeArea --> "0..*" SafeAltitudeAreaSector : isDefinedBy\n(sector)
+SafeAltitudeAreaSector --> "0..1" CircleSector : isDefinedBy\n(sectorDefinition)
+SafeAltitudeAreaSector --> "0..1" Surface : isPortrayedBy\n(extent)
+SafeAltitudeAreaSector --> "0..*" Obstruction : isResolvedBy\n(significantObstacle)
+
+@enduml
