@@ -1,0 +1,30 @@
+@startuml aixm5_common
+' Socle commun AIXM 5.1.1. Inclus par les vues aixm5_*.puml.
+' Source : https://aixm.aero/sites/default/files/imce/AIXM511HTML/index.html
+' Pas de title : il écraserait celui de la vue qui inclut ce fichier.
+
+skinparam class {
+    BackgroundColor<<used>> #D5E8D4
+    BorderColor<<used>> #82B366
+    BackgroundColor<<planned>> #FFF2CC
+    BorderColor<<planned>> #D6B656
+    BackgroundColor<<out>> #F2F2F2
+    BorderColor<<out>> #999999
+}
+
+abstract class AIXMFeature {
+    gml:identifier : UUID
+    timeSlice : TimeSlice [1..*]
+}
+
+class TimeSlice {
+    interpretation : BASELINE | TEMPDELTA | PERMDELTA | SNAPSHOT
+    sequenceNumber : int
+    correctionNumber : int
+    validTime : TimePeriod
+    featureLifetime : TimePeriod
+}
+
+AIXMFeature "1" *-- "1..*" TimeSlice
+
+@enduml

@@ -1,0 +1,76 @@
+@startuml aixm5_time
+' Sources :
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_Timesheet.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_SpecialDate.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_PropertiesWithSchedule.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_OrganisationAuthority.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511/aixm_temporality_1.1.pdf
+' Les cardinalites d'attributs ne sont pas publiees sur ces pages : omises.
+title Vue Temporalite et horaires (Timesheet) - AIXM 5.1.1
+
+!include aixm5_common.puml
+
+abstract class PropertiesWithSchedule <<planned>>
+note bottom of PropertiesWithSchedule : <<object>> abstrait, sans attribut.\nAssocie un groupe de proprietes a une periode repetitive.
+
+class Timesheet <<planned>> {
+    timeReference : CodeTimeReferenceType
+    startDate : DateMonthDayType
+    endDate : DateMonthDayType
+    day : CodeDayType
+    dayTil : CodeDayType
+    startTime : TimeType
+    startEvent : CodeTimeEventType
+    startTimeRelativeEvent : ValDurationType
+    startEventInterpretation : CodeTimeEventCombinationType
+    endTime : TimeType
+    endEvent : CodeTimeEventType
+    endTimeRelativeEvent : ValDurationType
+    endEventInterpretation : CodeTimeEventCombinationType
+    daylightSavingAdjust : CodeYesNoType
+    excluded : CodeYesNoType
+}
+
+class SpecialDate <<out>> {
+    type : CodeSpecialDateType
+    dateDay : DateMonthDayType
+    dateYear : DateYearType
+    name : TextNameType
+}
+
+class OrganisationAuthority <<out>>
+note right of OrganisationAuthority : voir aixm5_organisation.puml
+class AirspaceActivation <<out>>
+note right of AirspaceActivation : voir aixm5_airspace.puml\n(sous-classe de PropertiesWithSchedule)
+class VerticalStructurePart <<out>>
+note right of VerticalStructurePart : voir aixm5_obstacle.puml\n(sous-classe de PropertiesWithSchedule)
+
+AIXMFeature <|-- SpecialDate
+PropertiesWithSchedule <|-- AirspaceActivation
+PropertiesWithSchedule <|-- VerticalStructurePart
+
+PropertiesWithSchedule --> "0..* timeInterval" Timesheet : isComposedOf
+PropertiesWithSchedule --> "0..* specialDateAuthority" OrganisationAuthority : appliesSpecialDatesOf
+SpecialDate --> "0..1 authority" OrganisationAuthority : isAssociatedWith
+
+note as NT
+  **Temporalite (TimeSlice, cf. aixm5_common.puml)**
+  - Une feature = un identifiant gml + 1..* TimeSlice ; chaque
+    TimeSlice porte les proprietes variables de la feature.
+  - validTime : periode de validite du TimeSlice ;
+    featureLifetime : duree de vie de la feature.
+  - BASELINE : etat complet de la feature ; ses proprietes
+    s'appliquent tant qu'aucun TEMPDELTA ne les recouvre.
+  - TEMPDELTA : surcharge transitoire (NOTAM numerique) pour
+    une periode limitee ; hors periode, le BASELINE redevient seul actif.
+  - PERMDELTA : difference permanente entre deux BASELINE
+    consecutifs (propriete modifiee, debut/fin de vie).
+  - SNAPSHOT (cf. PDF temporalite) : resultat de la fusion
+    BASELINE + TEMPDELTA a un instant ; non liste dans aixm5_common.
+  - sequenceNumber identifie le TimeSlice ; correctionNumber ordonne
+    ses corrections successives.
+  - Timesheet = horaire recurrent (jour/heure/evenement) d'une
+    propriete, distinct de validTime (validite temporelle des donnees).
+end note
+Timesheet .. NT
+@enduml

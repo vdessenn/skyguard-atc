@@ -1,0 +1,116 @@
+@startuml aixm5_airspace
+title Vue Espace aérien - AIXM 5.1.1
+' Sources (doc HTML officielle AIXM 5.1.1, pages consultées) :
+'  https://aixm.aero/sites/default/files/imce/AIXM511HTML/index.html
+'  .../AIXM511HTML/AIXM/Class_Airspace.html
+'  .../AIXM511HTML/AIXM/Class_AirspaceVolume.html
+'  .../AIXM511HTML/AIXM/Class_AirspaceGeometryComponent.html
+'  .../AIXM511HTML/AIXM/Class_AirspaceLayerClass.html
+'  .../AIXM511HTML/AIXM/Class_AirspaceLayer.html
+'  .../AIXM511HTML/AIXM/Class_AirspaceActivation.html
+'  .../AIXM511HTML/AIXM/Class_AirspaceBorderCrossing.html
+'  .../AIXM511HTML/AIXM/Class_Surface.html
+'  .../AIXM511HTML/AIXM/Class_Curve.html
+' Non documentées dans ce HTML (404) : GeodesicString, CircleByCenterPoint,
+' ArcByCenterPoint, GM_CurveSegment, GM_SurfacePatch (types GML/ISO 19107).
+' La doc ne donne pas la cardinalité des attributs : omise.
+!include aixm5_common.puml
+
+class Airspace <<used>> {
+    type : CodeAirspaceType
+    designator : CodeAirspaceDesignatorType
+    localType : TextNameType
+    name : TextNameType
+    designatorICAO : CodeYesNoType
+    controlType : CodeMilitaryOperationsType
+    upperLowerSeparation : ValFLType
+}
+
+class AirspaceVolume <<used>> {
+    upperLimit : ValDistanceVerticalType
+    upperLimitReference : CodeVerticalReferenceType
+    maximumLimit : ValDistanceVerticalType
+    maximumLimitReference : CodeVerticalReferenceType
+    lowerLimit : ValDistanceVerticalType
+    lowerLimitReference : CodeVerticalReferenceType
+    minimumLimit : ValDistanceVerticalType
+    minimumLimitReference : CodeVerticalReferenceType
+    width : ValDistanceType
+}
+
+class AirspaceGeometryComponent <<used>> {
+    operation : CodeAirspaceAggregationType
+    operationSequence : NoSequenceType
+}
+
+class Surface <<used>> {
+    horizontalAccuracy : ValDistanceType
+}
+
+class Curve <<used>> {
+    horizontalAccuracy : ValDistanceType
+}
+
+class GM_SurfacePatch <<used>>
+note right of GM_SurfacePatch
+  Segments/patches GML (GeodesicString,
+  ArcByCenterPoint, CircleByCenterPoint...)
+  non documentés dans le HTML AIXM :
+  échantillonnés en polygone côté moteur.
+end note
+class GM_CurveSegment <<used>>
+
+class AirspaceLayerClass <<planned>> {
+    classification : CodeAirspaceClassificationType
+}
+
+class AirspaceLayer <<planned>> {
+    upperLimit : ValDistanceVerticalType
+    upperLimitReference : CodeVerticalReferenceType
+    lowerLimit : ValDistanceVerticalType
+    lowerLimitReference : CodeVerticalReferenceType
+    altitudeInterpretation : CodeAltitudeUseType
+}
+
+class AirspaceActivation <<out>> {
+    activity : CodeAirspaceActivityType
+    status : CodeStatusAirspaceType
+}
+
+class AirspaceBorderCrossing <<out>>
+
+class Timesheet <<out>>
+note right of Timesheet : voir aixm5_time.puml
+class Service <<out>>
+note right of Service : AirTrafficControlService, InformationService...\nvoir aixm5_organisation.puml
+
+AIXMFeature <|-- Airspace
+AIXMFeature <|-- AirspaceBorderCrossing
+
+Airspace "1" --> "0..*" AirspaceVolume : hasGeometry
+AirspaceVolume "1" --> "0..1" Airspace : dependsOn
+AirspaceVolume "1" --> "0..1" Surface : hasBoundary
+AirspaceVolume "1" --> "0..1" Curve : hasCorridorShape
+Surface "1" --> "1..*" GM_SurfacePatch : Segmentation
+Curve "1" --> "1..*" GM_CurveSegment : Segmentation
+
+Airspace "1" --> "0..*" AirspaceLayerClass : hasClassLayers
+AirspaceLayerClass "1" --> "0..*" AirspaceLayer : concerns
+AirspaceLayerClass "1" --> "0..*" Timesheet : isComposedOf
+
+Airspace "1" --> "0..*" AirspaceActivation : isActive
+AirspaceActivation "1" --> "0..*" AirspaceLayer : concerns
+AirspaceActivation "1" --> "0..*" Timesheet : isComposedOf
+
+AirspaceBorderCrossing "1" --> "0..1" Airspace : comesFrom
+AirspaceBorderCrossing "1" --> "0..1" Airspace : goesInto
+Service "1" --> "0..*" Airspace : concerns / controls / manages
+
+note bottom of AirspaceGeometryComponent
+  Reliée à Airspace/AirspaceVolume dans la doc
+  sans multiplicité ni rôle (cf. page de classe).
+  Attributs optionnels si un seul volume.
+end note
+Airspace .. AirspaceGeometryComponent
+AirspaceGeometryComponent .. AirspaceVolume
+@enduml

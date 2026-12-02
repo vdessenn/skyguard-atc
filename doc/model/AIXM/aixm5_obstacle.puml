@@ -1,0 +1,115 @@
+@startuml aixm5_obstacle
+' Sources (AIXM 5.1.1 UML HTML) :
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_VerticalStructure.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_VerticalStructurePart.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_VerticalStructurePartGeometry.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_VerticalStructureLightingStatus.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_LightElement.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_PropertiesWithSchedule.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_ElevatedPoint.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_ElevatedCurve.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_ElevatedSurface.html
+' Les cardinalites d'attributs ne sont pas publiees sur ces pages : omises.
+title Vue Obstacles (VerticalStructure) - AIXM 5.1.1
+
+!include aixm5_common.puml
+
+class VerticalStructure <<planned>> {
+    name : TextNameType
+    type : CodeVerticalStructureType
+    lighted : CodeYesNoType
+    markingICAOStandard : CodeYesNoType
+    group : CodeYesNoType
+    length : ValDistanceType
+    width : ValDistanceType
+    radius : ValDistanceType
+    lightingICAOStandard : CodeYesNoType
+    synchronisedLighting : CodeYesNoType
+}
+
+class VerticalStructurePart <<planned>> {
+    verticalExtent : ValDistanceType
+    verticalExtentAccuracy : ValDistanceType
+    type : CodeVerticalStructureType
+    constructionStatus : CodeStatusConstructionType
+    markingPattern : CodeVerticalStructureMarkingType
+    markingFirstColour : CodeColourType
+    markingSecondColour : CodeColourType
+    mobile : CodeYesNoType
+    frangible : CodeYesNoType
+    visibleMaterial : CodeVerticalStructureMaterialType
+    designator : TextDesignatorType
+}
+note bottom of VerticalStructurePart : <<object>> (pas une feature),\nspecialisation de PropertiesWithSchedule
+
+class VerticalStructurePartGeometry <<planned>> {
+    choix : point | courbe | surface
+}
+note bottom of VerticalStructurePartGeometry : <<choice>> : une seule des trois formes
+
+class ElevatedPoint <<planned>> {
+    elevation : ValDistanceVerticalType
+    geoidUndulation : ValDistanceSignedType
+    verticalDatum : CodeVerticalDatumType
+    verticalAccuracy : ValDistanceType
+    horizontalAccuracy : ValDistanceType
+}
+class ElevatedCurve <<planned>> {
+    elevation : ValDistanceVerticalType
+    geoidUndulation : ValDistanceSignedType
+    verticalDatum : CodeVerticalDatumType
+    verticalAccuracy : ValDistanceType
+    horizontalAccuracy : ValDistanceType
+}
+class ElevatedSurface <<planned>> {
+    elevation : ValDistanceVerticalType
+    geoidUndulation : ValDistanceSignedType
+    verticalDatum : CodeVerticalDatumType
+    verticalAccuracy : ValDistanceType
+    horizontalAccuracy : ValDistanceType
+}
+note bottom of ElevatedCurve : specialisation de Curve (GM_CurveSegment 1..*)
+note bottom of ElevatedSurface : specialisation de Surface (GM_SurfacePatch 1..*)
+
+class LightElement <<out>> {
+    colour : CodeColourType
+    intensityLevel : CodeLightIntensityType
+    intensity : ValLightIntensityType
+    type : CodeLightSourceType
+}
+class VerticalStructureLightingStatus <<out>> {
+    status : CodeStatusOperationsType
+}
+abstract class PropertiesWithSchedule <<out>>
+note right of PropertiesWithSchedule : voir aixm5_time.puml\n(isComposedOf Timesheet 0..*)
+
+class Unit <<out>>
+class Service <<out>>
+class OrganisationAuthority <<out>>
+note bottom of Unit : voir aixm5_organisation.puml
+class AirportHeliport <<out>>
+note right of AirportHeliport : voir aixm5_aerodrome.puml\n(aucun lien direct avec VerticalStructure)
+
+AIXMFeature <|-- VerticalStructure
+PropertiesWithSchedule <|-- VerticalStructurePart
+PropertiesWithSchedule <|-- VerticalStructureLightingStatus
+
+VerticalStructure --> "0..* part" VerticalStructurePart : isMadeOf
+VerticalStructurePart --> "0..* horizontalProjection" VerticalStructurePartGeometry : isRepresentedAs
+VerticalStructurePartGeometry --> "0..1 location" ElevatedPoint : hasPointShape
+VerticalStructurePartGeometry --> "0..1 linearExtent" ElevatedCurve : hasCurveShape
+VerticalStructurePartGeometry --> "0..1 surfaceExtent" ElevatedSurface : hasSurfaceShape
+VerticalStructurePart --> "0..* lighting" LightElement : isLighted
+LightElement --> "0..1 location" ElevatedPoint : hasPosition
+VerticalStructure --> "0..* lightingAvailability" VerticalStructureLightingStatus : lightingIsOperational
+VerticalStructure --> "0..* hostedUnit" Unit : hosts
+VerticalStructure --> "0..* hostedOrganisation" OrganisationAuthority : hosts
+VerticalStructure --> "0..* supportedService" Service : supports
+
+note as N1
+  Associations omises : ObstacleArea / Obstruction (vers VerticalStructure),
+  GroundLightSystem, MarkerBeacon, NavaidEquipment, SpecialNavigationStation,
+  PassengerService, Note. Hauteur : portee par VerticalStructurePart.verticalExtent
+  et ElevatedXxx.elevation (MSL), pas par VerticalStructure.
+end note
+@enduml

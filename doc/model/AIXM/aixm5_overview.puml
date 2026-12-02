@@ -1,0 +1,44 @@
+@startuml aixm5_overview
+title Vue d'ensemble - AIXM 5.1.1 : domaines modélisés et usage pour la simulation
+allowmixing
+!include aixm5_common.puml
+' Remplace aixm_model.puml et aixm_model_snapshot.puml (inventaires 4.5 sans relations).
+' Chaque rectangle = un fichier aixm5_*.puml. Les flèches = références entre features.
+' Couleurs : vert = utilisé, jaune = prévu, gris = hors périmètre (voir aixm5_common.puml).
+' Une classe est colorée selon son usage ; un domaine mélange souvent plusieurs usages,
+' le détail est dans chaque vue.
+
+skinparam rectangle {
+    BackgroundColor<<used>> #D5E8D4
+    BorderColor<<used>> #82B366
+    BackgroundColor<<planned>> #FFF2CC
+    BorderColor<<planned>> #D6B656
+    BackgroundColor<<out>> #F2F2F2
+    BorderColor<<out>> #999999
+}
+
+rectangle "aixm5_aerodrome\nAirportHeliport, Taxiway, Apron,\nAircraftStand" <<used>> as AERO
+rectangle "aixm5_runway\nRunway, RunwayDirection,\nRunwayCentrelinePoint,\nRunwayDeclaredDistance" <<planned>> as RWY
+rectangle "aixm5_airspace\nAirspace, AirspaceVolume,\nAirspaceGeometryComponent" <<used>> as ASP
+rectangle "aixm5_navaids\nNavaid, VOR, NDB,\nLocalizer, Glidepath" <<used>> as NAV
+rectangle "aixm5_routes\nDesignatedPoint, Route,\nRouteSegment, SignificantPoint" <<used>> as RTE
+rectangle "aixm5_organisation\nUnit, Service,\nRadioCommunicationChannel" <<planned>> as ORG
+rectangle "aixm5_obstacle\nVerticalStructure" <<planned>> as OBS
+rectangle "aixm5_time\nTimesheet, SpecialDate" <<planned>> as TIME
+
+AERO --> RWY : 0..* Runway
+NAV --> RWY : équipement ILS\n(isInstalledAt)
+NAV --> AERO : usedForHomingAt
+RTE --> NAV : extrémité de segment\n(via SignificantPoint)
+ORG --> ASP : Service → Airspace\n(controls, concerns)
+ORG --> AERO : Unit isLocatedAt
+ASP --> TIME : activation (Timesheet)
+OBS ..> TIME : PropertiesWithSchedule
+
+note bottom
+  Tous les domaines héritent du socle aixm5_common :
+  AIXMFeature (gml:identifier) + TimeSlice (BASELINE / TEMPDELTA / PERMDELTA / SNAPSHOT).
+  Pas de Uid, pas de mid : l'identité est un UUID, le versionnement passe par les TimeSlice.
+end note
+
+@enduml

@@ -1,0 +1,113 @@
+@startuml aixm5_organisation
+' Sources (AIXM 5.1.1 UML HTML) :
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_OrganisationAuthority.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_Unit.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_Service.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_TrafficSeparationService.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_AirTrafficControlService.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_InformationService.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_RadioCommunicationChannel.html
+'   https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_CallsignDetail.html
+' Les cardinalites d'attributs ne sont pas publiees sur ces pages : omises.
+' Les cardinalites d'associations viennent des tables "Navigable associations".
+title Vue Organisation, Services et Communications - AIXM 5.1.1
+
+!include aixm5_common.puml
+
+class OrganisationAuthority <<out>> {
+    name : TextNameType
+    designator : CodeOrganisationDesignatorType
+    type : CodeOrganisationType
+    military : CodeMilitaryOperationsType
+}
+
+class Unit <<planned>> {
+    name : TextNameType
+    type : CodeUnitType
+    compliantICAO : CodeYesNoType
+    designator : CodeOrganisationDesignatorType
+    military : CodeMilitaryOperationsType
+}
+
+class Service <<out>> {
+    flightOperations : CodeFlightDestinationType
+    rank : CodeFacilityRankingType
+    compliantICAO : CodeYesNoType
+    name : TextNameType
+}
+
+class TrafficSeparationService <<planned>> {
+    dataLinkEnabled : CodeYesNoType
+    dataLinkChannel : CodeCommunicationChannelType
+}
+
+class AirTrafficControlService <<planned>> {
+    type : CodeServiceATCType
+    radarAssisted : CodeYesNoType
+}
+
+class InformationService <<out>> {
+    type : CodeServiceInformationType
+    voice : CodeYesNoType
+    dataLink : CodeYesNoType
+    recorded : CodeYesNoType
+}
+
+class RadioCommunicationChannel <<planned>> {
+    mode : CodeCommunicationModeType
+    rank : CodeFacilityRankingType
+    frequencyTransmission : ValFrequencyType
+    frequencyReception : ValFrequencyType
+    channel : CodeCommunicationChannelType
+    logon : TextDesignatorType
+    emissionType : CodeRadioEmissionType
+    selectiveCall : CodeYesNoType
+    flightChecked : CodeYesNoType
+    trafficDirection : CodeCommunicationDirectionType
+}
+
+class CallsignDetail <<planned>> {
+    callSign : TextNameType
+    language : CodeLanguageType
+}
+note bottom of CallsignDetail : <<object>> (pas une feature) :\nporte l'indicatif radio du service
+
+class AirportHeliport <<out>>
+note right of AirportHeliport : voir aixm5_aerodrome.puml
+class Airspace <<out>>
+note right of Airspace : voir aixm5_airspace.puml
+class ElevatedPoint <<out>>
+note right of ElevatedPoint : voir aixm5_obstacle.puml\n(geometrie)
+
+AIXMFeature <|-- OrganisationAuthority
+AIXMFeature <|-- Unit
+AIXMFeature <|-- Service
+AIXMFeature <|-- RadioCommunicationChannel
+Service <|-- TrafficSeparationService
+Service <|-- InformationService
+TrafficSeparationService <|-- AirTrafficControlService
+
+OrganisationAuthority "0..1 ownerOrganisation" <-- "0..*" Unit : isSupervisedBy
+Unit "0..1 serviceProvider" <-- "0..*" Service : isProvidedBy
+Unit "0..* relatedUnit" <-- Unit : dependsOn
+Unit --> "0..1 airportLocation" AirportHeliport : isLocatedAt
+Unit --> "0..1 position" ElevatedPoint : hasPosition
+
+Service --> "0..* radioCommunication" RadioCommunicationChannel : uses
+Service --> "0..* call-sign" CallsignDetail : isIdentifiedBy
+RadioCommunicationChannel --> "0..* location" ElevatedPoint : transmitsFrom
+
+AirTrafficControlService --> "0..* clientAirspace" Airspace : controls
+AirTrafficControlService --> "0..* clientAirport" AirportHeliport : controlsAirspaceOf
+InformationService --> "0..* clientAirspace" Airspace : concerns
+InformationService --> "0..* clientAirport" AirportHeliport : concerns
+
+note as N1
+  Pas de lien direct Unit -> Airspace dans AIXM 5.1.1 :
+  le rattachement passe par Unit <- Service -> Airspace
+  (AirTrafficControlService.controls / InformationService.concerns).
+  Autres associations omises : ContactInformation, UnitAvailability,
+  ServiceOperationalStatus, RadioCommunicationOperationalStatus,
+  hasLinksWith (OrganisationAuthority), Note.
+end note
+@enduml

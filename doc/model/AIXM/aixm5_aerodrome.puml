@@ -1,0 +1,119 @@
+@startuml aixm5_aerodrome
+title Vue Aérodrome - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Source : documentation HTML officielle AIXM 5.1.1 (pages Class_<X>.html)
+' https://aixm.aero/sites/default/files/imce/AIXM511HTML/index.html
+' https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/Class_AirportHeliport.html
+' .../Class_AirportHeliportAvailability.html  .../Class_AirportHeliportUsage.html
+' .../Class_Apron.html  .../Class_ApronElement.html  .../Class_AircraftStand.html
+' .../Class_Taxiway.html  .../Class_TaxiwayElement.html  .../Class_AirportGroundService.html
+' Les attributs de AirportHeliport sont un extrait (23 dans la spec) ;
+' les attributs n'ont pas de cardinalité sur les pages de classe AIXM.
+
+class AirportHeliport <<used>> {
+    designator : CodeAirportHeliportDesignatorType
+    name : TextNameType
+    locationIndicatorICAO : CodeICAOType
+    designatorIATA : CodeIATAType
+    type : CodeAirportHeliportType
+    fieldElevation : ValDistanceVerticalType
+    verticalDatum : CodeVerticalDatumType
+    magneticVariation : ValMagneticVariationType
+    transitionAltitude : ValDistanceVerticalType
+    transitionLevel : ValFLType
+    referenceTemperature : ValTemperatureType
+    privateUse : CodeYesNoType
+    controlType : CodeMilitaryOperationsType
+    abandoned : CodeYesNoType
+}
+
+class Taxiway <<planned>> {
+    designator : TextDesignatorType
+    type : CodeTaxiwayType
+    width : ValDistanceType
+    widthShoulder : ValDistanceType
+    length : ValDistanceType
+    abandoned : CodeYesNoType
+}
+
+class TaxiwayElement <<planned>> {
+    type : CodeTaxiwayElementType
+    length : ValDistanceType
+    width : ValDistanceType
+    gradeSeparation : CodeGradeSeparationType
+}
+
+class Apron <<planned>> {
+    name : TextNameType
+    abandoned : CodeYesNoType
+}
+
+class ApronElement <<planned>> {
+    type : CodeApronElementType
+    jetwayAvailability : CodeYesNoType
+    towingAvailability : CodeYesNoType
+    dockingAvailability : CodeYesNoType
+    groundPowerAvailability : CodeYesNoType
+    length : ValDistanceType
+    width : ValDistanceType
+}
+
+class AircraftStand <<planned>> {
+    designator : TextDesignatorType
+    type : CodeAircraftStandType
+    visualDockingSystem : CodeVisualDockingGuidanceType
+}
+
+class AirportHeliportAvailability <<out>> {
+    operationalStatus : CodeStatusAirportType
+    warning : CodeAirportWarningType
+}
+
+class AirportHeliportUsage <<out>> {
+    operation : CodeOperationAirportHeliportType
+    type : CodeUsageLimitationType
+}
+
+class AirportGroundService <<out>> {
+    flightOperations : CodeFlightDestinationType
+}
+
+' Stubs : définis dans d'autres vues
+class Runway <<out>>
+class ElevatedPoint <<out>>
+class OrganisationAuthority <<out>>
+class UsageCondition <<out>>
+class Service <<out>>
+note right of Runway : voir aixm5_runway.puml (piste)
+note right of OrganisationAuthority : voir aixm5_organisation.puml (organisation)
+note right of ElevatedPoint : voir aixm5_obstacle.puml (ElevatedPoint)
+note bottom of Service : voir aixm5_organisation.puml (services, conditions d'usage)
+
+AIXMFeature <|-- AirportHeliport
+AIXMFeature <|-- Taxiway
+AIXMFeature <|-- TaxiwayElement
+AIXMFeature <|-- Apron
+AIXMFeature <|-- ApronElement
+AIXMFeature <|-- AircraftStand
+AIXMFeature <|-- Runway
+AIXMFeature <|-- Service
+
+Service <|-- AirportGroundService
+UsageCondition <|-- AirportHeliportUsage
+
+AirportHeliport --> "0..1" ElevatedPoint : hasReferencePoint (ARP)
+AirportHeliport --> "0..1" OrganisationAuthority : isUnderResponsibilityOf
+AirportHeliport --> "0..*" AirportHeliportAvailability : isOperationalBy
+AirportHeliportAvailability --> "0..*" AirportHeliportUsage : isRegulatedBy
+
+Runway "0..*" --> "0..1" AirportHeliport : isSituatedAt
+Taxiway "0..*" --> "0..1" AirportHeliport : isSituatedAt
+Apron "0..*" --> "0..1" AirportHeliport : isSituatedAt
+AirportGroundService "0..*" --> "0..*" AirportHeliport : isProvidedAt
+
+TaxiwayElement "0..*" --> "0..1" Taxiway : describesPartOf
+ApronElement "0..*" --> "0..1" Apron : describesPartOf
+AircraftStand --> "0..1" ApronElement : isLocatedOn
+AircraftStand --> "0..1" ElevatedPoint : hasPosition
+@enduml

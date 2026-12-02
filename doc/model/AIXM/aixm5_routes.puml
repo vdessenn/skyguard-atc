@@ -1,0 +1,121 @@
+@startuml aixm5_routes
+' Sources (AIXM 5.1.1 UML model, HTML) : https://aixm.aero/sites/default/files/imce/AIXM511HTML/AIXM/
+'   Class_DesignatedPoint.html  Class_SignificantPoint.html  Class_PointReference.html
+'   Class_SegmentPoint.html  Class_EnRouteSegmentPoint.html  Class_Route.html
+'   Class_RouteSegment.html  Class_RoutePortion.html  Class_RouteAvailability.html
+'   Class_Navaid.html (stub)
+' Omis : SignificantPoint -> AirportHeliport / TouchDownLiftOff / RunwayCentrelinePoint,
+'   AngleIndication / DistanceIndication, Note, Curve, ObstacleAssessmentArea, AirspaceLayer.
+'   Les cardinalités d'attributs ne figurent pas sur les pages de classe : non reportées.
+title Vue Routes - AIXM 5.1.1
+!include aixm5_common.puml
+
+class DesignatedPoint <<used>> {
+    designator : CodeDesignatedPointDesignatorType
+    type : CodeDesignatedPointType
+    name : TextNameType
+    location : Point [0..1]
+}
+
+class SignificantPoint <<used>> <<choice>> {
+    position : Point [0..1]
+    ' autres choix omis : airportReferencePoint, aimingPoint, runwayPoint
+}
+
+class Navaid <<used>>
+note right of Navaid : voir aixm5_navaids.puml
+
+abstract class SegmentPoint <<planned>> {
+    reportingATC : CodeATCReportingType
+    flyOver : CodeYesNoType
+    waypoint : CodeYesNoType
+    radarGuidance : CodeYesNoType
+}
+
+class EnRouteSegmentPoint <<planned>> {
+    roleFreeFlight : CodeFreeFlightType
+    roleRVSM : CodeRVSMPointRoleType
+    turnRadius : ValDistanceType
+    roleMilitaryTraining : CodeMilitaryRoutePointType
+}
+
+class PointReference <<out>> {
+    role : CodeReferenceRoleType
+    priorFixTolerance : ValDistanceSignedType
+    postFixTolerance : ValDistanceSignedType
+}
+
+class Route <<planned>> {
+    designatorPrefix : CodeRouteDesignatorPrefixType
+    designatorSecondLetter : CodeRouteDesignatorLetterType
+    designatorNumber : NoNumberType
+    multipleIdentifier : CodeUpperAlphaType
+    locationDesignator : TextDesignatorType
+    name : TextNameType
+    type : CodeRouteType
+    flightRule : CodeFlightRuleType
+    internationalUse : CodeRouteOriginType
+    militaryUse : CodeMilitaryStatusType
+    militaryTrainingType : CodeMilitaryTrainingType
+}
+
+class RouteSegment <<planned>> {
+    level : CodeLevelType
+    upperLimit : ValDistanceVerticalType
+    upperLimitReference : CodeVerticalReferenceType
+    lowerLimit : ValDistanceVerticalType
+    lowerLimitReference : CodeVerticalReferenceType
+    minimumObstacleClearanceAltitude : ValDistanceVerticalType
+    minimumEnrouteAltitude : ValDistanceVerticalType
+    minimumCrossingAtEnd : ValDistanceVerticalType
+    minimumCrossingAtEndReference : CodeVerticalReferenceType
+    maximumCrossingAtEnd : ValDistanceVerticalType
+    maximumCrossingAtEndReference : CodeVerticalReferenceType
+    pathType : CodeRouteSegmentPathType
+    trueTrack : ValBearingType
+    magneticTrack : ValBearingType
+    reverseTrueTrack : ValBearingType
+    reverseMagneticTrack : ValBearingType
+    length : ValDistanceType
+    widthLeft : ValDistanceType
+    widthRight : ValDistanceType
+    turnDirection : CodeDirectionTurnType
+    signalGap : CodeYesNoType
+    navigationType : CodeRouteNavigationType
+    requiredNavigationPerformance : CodeRNPType
+    designatorSuffix : CodeRouteDesignatorSuffixType
+    curveExtent : Curve [0..1]
+}
+
+class RoutePortion <<out>>
+
+class RouteAvailability <<out>> {
+    direction : CodeDirectionType
+    cardinalDirection : CodeCardinalDirectionType
+    status : CodeRouteAvailabilityType
+}
+
+AIXMFeature <|-- DesignatedPoint
+AIXMFeature <|-- Navaid
+AIXMFeature <|-- Route
+AIXMFeature <|-- RouteSegment
+
+SegmentPoint <|-- EnRouteSegmentPoint
+
+SignificantPoint "0..1" --> "0..1" DesignatedPoint : fixDesignatedPoint
+SignificantPoint "0..1" --> "0..1" Navaid : navaidSystem
+SegmentPoint "0..*" --> "0..1" SignificantPoint : pointChoice
+SegmentPoint "0..*" --> "0..*" PointReference : facilityMakeup
+PointReference "0..*" --> "0..1" DesignatedPoint : point
+
+RouteSegment "0..*" --> "0..1" EnRouteSegmentPoint : start
+RouteSegment "0..*" --> "0..1" EnRouteSegmentPoint : end
+RouteSegment "0..*" --> "0..1" Route : routeFormed
+RouteSegment "0..*" --> "0..*" RouteAvailability : availability
+
+RoutePortion "0..*" --> "0..1" Route : referencedRoute
+RoutePortion "0..*" --> "0..1" SignificantPoint : start
+RoutePortion "0..*" --> "0..1" SignificantPoint : intermediatePoint
+RoutePortion "0..*" --> "0..1" SignificantPoint : end
+
+@enduml

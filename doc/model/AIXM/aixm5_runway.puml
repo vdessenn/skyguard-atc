@@ -1,0 +1,132 @@
+@startuml aixm5_runway
+title Vue Piste - AIXM 5.1.1
+!include aixm5_common.puml
+
+' Sources (AIXM 5.1.1 UML HTML, base https://aixm.aero/sites/default/files/imce/AIXM511HTML/) :
+'   AIXM/Class_Runway.html, Class_RunwayDirection.html, Class_RunwayCentrelinePoint.html,
+'   Class_RunwayDeclaredDistance.html, Class_RunwayDeclaredDistanceValue.html,
+'   Class_RunwayElement.html, Class_TouchDownLiftOff.html,
+'   Class_ApproachLightingSystem.html, Class_RunwayDirectionLightSystem.html,
+'   DataType_CodeRunwayType.html, DataType_CodeRunwayPointRoleType.html,
+'   DataType_CodeDeclaredDistanceType.html
+' Notes de modélisation :
+'  - Le FATO n'est pas une classe : c'est Runway avec type = FATO (CodeRunwayType : RWY | FATO | OTHER).
+'  - AIXM 5.1.1 n'a pas de classe "DeclaredDistance" : c'est RunwayDeclaredDistance (type) + RunwayDeclaredDistanceValue (valeur).
+'  - RunwayProtectArea non consultée : omise. Seules les propriétés utiles à la cible sont listées pour les <<out>> ;
+'    les autres attributs de la page sont omis (...).
+
+class Runway <<planned>> {
+    designator : TextDesignatorType
+    type : CodeRunwayType
+    nominalLength : ValDistanceType
+    lengthAccuracy : ValDistanceType
+    nominalWidth : ValDistanceType
+    widthAccuracy : ValDistanceType
+    widthShoulder : ValDistanceType
+    lengthStrip : ValDistanceType
+    widthStrip : ValDistanceType
+    lengthOffset : ValDistanceSignedType
+    widthOffset : ValDistanceSignedType
+    abandoned : CodeYesNoType
+}
+
+class RunwayDirection <<planned>> {
+    designator : TextDesignatorType
+    trueBearing : ValBearingType
+    trueBearingAccuracy : ValAngleType
+    magneticBearing : ValBearingType
+    patternVFR : CodeDirectionTurnType
+    slopeTDZ : ValSlopeType
+    elevationTDZ : ValDistanceVerticalType
+    elevationTDZAccuracy : ValDistanceType
+    approachMarkingType : CodeRunwayMarkingType
+    approachMarkingCondition : CodeMarkingConditionType
+    classLightingJAR : CodeLightingJARType
+    precisionApproachGuidance : CodeApproachGuidanceType
+}
+
+class RunwayCentrelinePoint <<planned>> {
+    role : CodeRunwayPointRoleType
+    designator : TextDesignatorType
+}
+
+class RunwayDeclaredDistance <<planned>> {
+    type : CodeDeclaredDistanceType
+}
+
+class RunwayDeclaredDistanceValue <<planned>> {
+    distance : ValDistanceType
+    distanceAccuracy : ValDistanceType
+}
+
+class RunwayElement <<out>> {
+    type : CodeRunwayElementType
+    length : ValDistanceType
+    width : ValDistanceType
+    gradeSeparation : CodeGradeSeparationType
+}
+
+class TouchDownLiftOff <<out>> {
+    designator : TextDesignatorType
+    length : ValDistanceType
+    width : ValDistanceType
+    slope : ValSlopeType
+    helicopterClass : CodeHelicopterPerformanceType
+    abandoned : CodeYesNoType
+}
+
+class GroundLightSystem <<out>> {
+    intensityLevel : CodeLightIntensityType
+    colour : CodeColourType
+}
+
+class ApproachLightingSystem <<out>> {
+    classICAO : CodeApproachLightingICAOType
+    type : CodeApproachLightingType
+    length : ValDistanceType
+    sequencedFlashing : CodeYesNoType
+    alignmentIndicator : CodeYesNoType
+    emergencyLighting : CodeYesNoType
+}
+
+class RunwayDirectionLightSystem <<out>> {
+    position : CodeRunwaySectionType
+    emergencyLighting : CodeYesNoType
+}
+
+class AirportHeliport <<out>>
+note right of AirportHeliport : voir aixm5_aerodrome.puml
+class ElevatedPoint <<out>>
+note right of ElevatedPoint : type géométrique (position + altitude) ;\ntype de données AIXM (hors périmètre)
+
+note bottom of Runway
+  type = FATO couvre l'aire d'approche finale / décollage des hélicoptères.
+  Aucune piste n'est consommée par le moteur aujourd'hui ; cible : type domaine Runway
+  (désignateur, seuil, cap, longueur, TORA/TODA/ASDA/LDA) pour TowerControl.
+end note
+
+AIXMFeature <|-- Runway
+AIXMFeature <|-- RunwayDirection
+AIXMFeature <|-- RunwayCentrelinePoint
+AIXMFeature <|-- RunwayElement
+AIXMFeature <|-- TouchDownLiftOff
+AIXMFeature <|-- GroundLightSystem
+GroundLightSystem <|-- ApproachLightingSystem
+GroundLightSystem <|-- RunwayDirectionLightSystem
+
+Runway "0..*" --> "0..1" AirportHeliport : associatedAirportHeliport
+RunwayDirection "0..*" --> "0..1" Runway : usedRunway
+RunwayDirection "0..*" --> "0..1" RunwayElement : startingElement
+RunwayElement "0..*" --> "0..*" Runway : associatedRunway
+TouchDownLiftOff "0..*" --> "0..1" Runway : approachTakeOffArea
+TouchDownLiftOff "0..*" --> "0..1" AirportHeliport : associatedAirportHeliport
+
+RunwayCentrelinePoint "0..*" --> "0..1" RunwayDirection : onRunway
+RunwayCentrelinePoint "0..*" --> "0..1" ElevatedPoint : location
+RunwayCentrelinePoint "0..*" --> "0..*" RunwayDeclaredDistance : associatedDeclaredDistance
+RunwayDeclaredDistance "1" *-- "0..*" RunwayDeclaredDistanceValue : declaredValue
+
+ApproachLightingSystem "0..*" --> "0..1" RunwayDirection : servedRunwayDirection
+RunwayDirectionLightSystem "0..*" --> "0..1" RunwayDirection : associatedRunwayDirection
+
+@enduml
