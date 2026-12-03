@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Jean-Daniel Boutin, Victor Dessenne, Maksen Ghrous, Paul Wacquet
+
 export async function fetchPlaneData() {
   const res = await fetch("http://localhost:7500/planes");
   if (!res.ok) {

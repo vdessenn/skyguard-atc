@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Jean-Daniel Boutin, Victor Dessenne, Maksen Ghrous, Paul Wacquet
+
 import { useState } from "react";
 import './MetricsPane.css'
 import "leaflet/dist/leaflet.css";

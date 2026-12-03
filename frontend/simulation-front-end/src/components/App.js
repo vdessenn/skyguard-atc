@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Jean-Daniel Boutin, Victor Dessenne, Maksen Ghrous, Paul Wacquet
+
 import './App.css'
 import { useEffect, useState } from "react";
 import useFetch from '../hooks/useFetch';
