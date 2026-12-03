@@ -179,7 +179,9 @@ Jean-Daniel Boutin · Victor Dessenne · Maksen Ghrous · Paul Wacquet
 
 ## License
 
-Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+GNU Affero General Public License v3.0 (AGPL-3.0) — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Versions up to and including `v0.2.0` were released under the Apache License 2.0 and remain available under those terms.
 
 Aeronautical data is published by the French SIA and live traffic by the adsb.lol community
 feed; neither is redistributed by this repository.
