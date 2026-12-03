@@ -1,0 +1,33 @@
+name: Project sync
+# Ajoute chaque issue au Project, met Status=Todo à l'ouverture et Area depuis le label "area: *".
+# Nécessite le secret PROJECT_TOKEN (PAT classique, scopes: project + repo) : GITHUB_TOKEN ne peut pas écrire dans un Project utilisateur.
+on:
+  issues:
+    types: [opened, reopened, labeled, unlabeled]
+permissions: {}
+env:
+  GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+  OWNER: vdessenn
+  NUM: 5
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add to project and set fields
+        env:
+          URL: ${{ github.event.issue.html_url }}
+          LABELS: ${{ join(github.event.issue.labels.*.name, ';') }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          set -euo pipefail
+          item=$(gh project item-add "$NUM" --owner "$OWNER" --url "$URL" --format json --jq .id)
+          pid=$(gh project view "$NUM" --owner "$OWNER" --format json --jq .id)
+          fields=$(gh project field-list "$NUM" --owner "$OWNER" --format json)
+          set_opt() { # $1=field $2=option
+            fid=$(jq -r --arg f "$1" '.fields[]|select(.name==$f)|.id' <<<"$fields")
+            oid=$(jq -r --arg f "$1" --arg o "$2" '.fields[]|select(.name==$f)|.options[]|select(.name==$o)|.id' <<<"$fields")
+            [ -n "$oid" ] && gh project item-edit --id "$item" --project-id "$pid" --field-id "$fid" --single-select-option-id "$oid"
+          }
+          case "$ACTION" in opened|reopened) set_opt Status Todo || true;; esac
+          area=$(tr ';' '\n' <<<"$LABELS" | sed -n 's/^area: //p' | head -1)
+          set_opt Area "${area:-transverse}" || true
