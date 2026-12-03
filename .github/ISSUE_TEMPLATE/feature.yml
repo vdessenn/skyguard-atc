@@ -1,0 +1,11 @@
+name: Fonctionnalité
+description: Proposer une amélioration
+labels: ["type: feature"]
+body:
+  - type: textarea
+    id: context
+    attributes: {label: Contexte / objectif}
+    validations: {required: true}
+  - type: textarea
+    id: done
+    attributes: {label: Critères d'acceptation}
