@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuse le commit si un .go/.js/.jsx ajouté ou modifié n'a pas d'en-tête SPDX.
+bad=$(git diff --cached --name-only --diff-filter=AM -- '*.go' '*.js' '*.jsx' \
+  | grep -v -E '(^|/)(node_modules|dist|build)/' \
+  | while read -r f; do git show ":$f" | head -3 | grep -q 'SPDX-License-Identifier' || echo "$f"; done)
+[ -z "$bad" ] && exit 0
+echo "En-tête SPDX manquant :" >&2
+echo "$bad" | sed 's/^/  /' >&2
+printf '\nAjouter en tête de fichier :\n// SPDX-License-Identifier: AGPL-3.0-or-later\n// Copyright (C) %s Victor Dessenne\n' "$(date +%Y)" >&2
+exit 1

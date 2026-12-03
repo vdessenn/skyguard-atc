@@ -276,6 +276,7 @@ check-prereqs:
 
 # Install frontend dependencies
 install: check-prereqs
+	@git config core.hooksPath .githooks 2>/dev/null || true
 	@if [ ! -d "$(ROOT_DIR)/$(FRONTEND_DIR)/node_modules" ]; then \
 		echo -e "$(GREEN)Installing frontend dependencies...$(NC)"; \
 		cd $(ROOT_DIR)/$(FRONTEND_DIR) && npm install; \
