@@ -1,0 +1,17 @@
+name: License headers
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  spdx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check SPDX headers
+        run: |
+          bad=$(git ls-files '*.go' '*.js' '*.jsx' | grep -v -E '(^|/)(node_modules|dist|build)/' \
+            | while read -r f; do head -3 "$f" | grep -q 'SPDX-License-Identifier' || echo "$f"; done)
+          [ -z "$bad" ] || { echo "En-tête SPDX manquant :"; echo "$bad"; exit 1; }
