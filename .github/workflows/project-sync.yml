@@ -1,34 +1,36 @@
 name: Project sync
 # Ajoute chaque issue au Project, met Status=Todo à l'ouverture et Area depuis le label "area: *".
-# Nécessite le secret PROJECT_TOKEN (PAT classique, scopes: project + repo) : GITHUB_TOKEN ne peut pas écrire dans un Project utilisateur.
+# Nécessite le secret PROJECT_TOKEN (PAT classique, scopes: project + repo + read:user) : GITHUB_TOKEN ne peut pas écrire dans un Project utilisateur.
 on:
   issues:
     types: [opened, reopened, labeled, unlabeled]
 permissions: {}
 env:
   GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
-  OWNER: vdessenn
-  NUM: 5
+  PROJECT_ID: PVT_kwHOBPlYv84BuX-w
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
       - name: Add to project and set fields
         env:
-          URL: ${{ github.event.issue.html_url }}
+          ISSUE_NODE: ${{ github.event.issue.node_id }}
           LABELS: ${{ join(github.event.issue.labels.*.name, ';') }}
           ACTION: ${{ github.event.action }}
         run: |
           set -euo pipefail
-          gh api user -i | grep -i -E '^(HTTP|x-oauth-scopes)' || true
-          item=$(gh project item-add "$NUM" --owner "$OWNER" --url "$URL" --format json --jq .id)
-          pid=$(gh project view "$NUM" --owner "$OWNER" --format json --jq .id)
-          fields=$(gh project field-list "$NUM" --owner "$OWNER" --format json)
+          item=$(gh api graphql -f p="$PROJECT_ID" -f c="$ISSUE_NODE" -f query='
+            mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}' \
+            --jq .data.addProjectV2ItemById.item.id)
+          fields=$(gh api graphql -f p="$PROJECT_ID" -f query='
+            query($p:ID!){node(id:$p){...on ProjectV2{fields(first:30){nodes{...on ProjectV2SingleSelectField{id name options{id name}}}}}}}' \
+            --jq .data.node.fields.nodes)
           set_opt() { # $1=field $2=option
-            fid=$(jq -r --arg f "$1" '.fields[]|select(.name==$f)|.id' <<<"$fields")
-            oid=$(jq -r --arg f "$1" --arg o "$2" '.fields[]|select(.name==$f)|.options[]|select(.name==$o)|.id' <<<"$fields")
-            [ -n "$oid" ] && gh project item-edit --id "$item" --project-id "$pid" --field-id "$fid" --single-select-option-id "$oid"
+            fid=$(jq -r --arg f "$1" '.[]|select(.name==$f)|.id' <<<"$fields")
+            oid=$(jq -r --arg f "$1" --arg o "$2" '.[]|select(.name==$f)|.options[]|select(.name==$o)|.id' <<<"$fields")
+            [ -n "$oid" ] && gh api graphql -f p="$PROJECT_ID" -f i="$item" -f f="$fid" -f o="$oid" -f query='
+              mutation($p:ID!,$i:ID!,$f:ID!,$o:String!){updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:{singleSelectOptionId:$o}}){projectV2Item{id}}}' >/dev/null
           }
-          case "$ACTION" in opened|reopened) set_opt Status Todo || true;; esac
+          case "$ACTION" in opened|reopened) set_opt Status Todo;; esac
           area=$(tr ';' '\n' <<<"$LABELS" | sed -n 's/^area: //p' | head -1)
-          set_opt Area "${area:-transverse}" || true
+          set_opt Area "${area:-transverse}"
