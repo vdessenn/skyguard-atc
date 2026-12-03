@@ -20,6 +20,7 @@ jobs:
           ACTION: ${{ github.event.action }}
         run: |
           set -euo pipefail
+          gh api user -i | grep -i -E '^(HTTP|x-oauth-scopes)' || true
           item=$(gh project item-add "$NUM" --owner "$OWNER" --url "$URL" --format json --jq .id)
           pid=$(gh project view "$NUM" --owner "$OWNER" --format json --jq .id)
           fields=$(gh project field-list "$NUM" --owner "$OWNER" --format json)
